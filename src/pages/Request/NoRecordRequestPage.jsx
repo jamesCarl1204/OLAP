@@ -1,6 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
 import NoRecordRequest from './components/NoRecordRequest/NoRecordRequest.jsx';
-import { NO_RECORD_TYPES } from '../../../data/certificates.js';
+import { NO_RECORD_TYPES } from '../../data/certificates.js';
 import styles from './RequestPage.module.css';
 
 export default function NoRecordRequestPage() {
