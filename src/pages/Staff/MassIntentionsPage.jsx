@@ -3,7 +3,7 @@ import Badge from './components/Badge.jsx';
 import MassModal from './components/MassModal.jsx';
 import { useStaff } from './data/store.js';
 import { MASS_STATUS, MASS_PAYMENT, fmtDate } from './data/mock.js';
-import { MASS_TYPES } from '../.././data/certificates.js';
+import { MASS_TYPES } from '../../data/certificates.js';
 import styles from './styles/Staff.module.css';
 
 const TABS = [

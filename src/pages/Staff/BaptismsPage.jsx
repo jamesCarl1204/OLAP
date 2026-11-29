@@ -3,7 +3,7 @@ import Badge from './components/Badge.jsx';
 import BaptismModal from './components/BaptismModal.jsx';
 import { useStaff } from './data/store.js';
 import { BAPTISM_STATUS, PAYMENT_STATUS, peso, fmtDate } from './data/mock.js';
-import { BAPTISM_TYPES } from '../.././data/certificates.js';
+import { BAPTISM_TYPES } from '../../data/certificates.js';
 import styles from './styles/Staff.module.css';
 
 const TABS = [
