@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
-import { useStaff } from '../../features/staff/data/store.js';
+import { useStaff } from '../../pages/Staff/data/store.js';
 import styles from './StaffLayout.module.css';
 
 const NAV = [
