@@ -1,4 +1,4 @@
-import { fmtLong } from '../data/mock.js';
+﻿import { fmtLong } from '../data/mock.js';
 import logoImg from '../../../assets/birhen.jpg';
 import signatureImg from '../../../assets/signature.jpg';
 
@@ -126,19 +126,19 @@ function Footer({ issued, digital }) {
   );
 }
 
-// ---- bodies ----
+
 function BaptismBody({ req, r, issued }) {
   const sponsors = r.sponsors?.length ? joinList(r.sponsors.map(tc)) : '—';
   return (
     <>
       <p style={S.center}>This is to certify that</p>
-      <span style={S.name}>{(r.full_name || req.subject_name || '').toUpperCase()}</span>
-      <div style={S.row}><span>Child of</span><b>{tc(r.father_name || req.father_name) || '—'}</b></div>
-      <div style={S.row}><span>And</span><b>{tc(r.mother_name || req.mother_name) || '—'}</b></div>
-      <div style={S.row}><span>born in</span><b>{tc(r.birth_place || req.birth_place) || '—'}</b></div>
-      <div style={S.row}><span>on the</span><b>{dayOf(r.birth_date || req.birth_date)}</b></div>
+      <span style={S.name}>{(req.subject_name || r.full_name || '').toUpperCase()}</span>
+      <div style={S.row}><span>Child of</span><b>{tc(req.father_name || r.father_name) || '—'}</b></div>
+      <div style={S.row}><span>And</span><b>{tc(req.mother_name || r.mother_name) || '—'}</b></div>
+      <div style={S.row}><span>born in</span><b>{tc(req.birth_place || r.birth_place) || '—'}</b></div>
+      <div style={S.row}><span>on the</span><b>{dayOf(req.birth_date || r.birth_date)}</b></div>
       <p style={S.center}>was solemnly Baptized</p>
-      <div style={S.row}><span>on the</span><b>{dayOf(r.event_date || req.event_date)}</b></div>
+      <div style={S.row}><span>on the</span><b>{dayOf(req.event_date || r.event_date)}</b></div>
       <div style={S.rite}>According to the Rite of the<br />Roman Catholic Church</div>
       <div style={S.row}><span>By the Rev.</span><b>{tc(r.officiant) || '—'}</b></div>
       <div style={S.row}><span>the sponsors being:</span><span>{sponsors}</span></div>
@@ -150,6 +150,8 @@ function BaptismBody({ req, r, issued }) {
     </>
   );
 }
+
+
 
 // TODO: no Confirmation certificate sample yet. Replace this wording once the parish sends one.
 function ConfirmationBody({ req, r, issued }) {
@@ -178,45 +180,43 @@ function NoRecordBody({ req, issued }) {
   const record = baptism ? 'BAPTISMAL' : 'CONFIRMATION';
   const verb = baptism ? 'BAPTIZED' : 'CONFIRMED';
   const sacrament = baptism ? 'BAPTISM' : 'CONFIRMATION';
-  const parents = req.father_name || req.mother_name;
+  const name = (req.subject_name || '').toUpperCase();
   return (
     <>
       <p style={{ ...S.body, textAlign: 'left', fontWeight: 700 }}>To Whom It May Concern:</p>
       <p style={S.body}>
-        This is to certify that the <b>{record} RECORD</b> of
-        <span style={S.name}>{req.subject_name}</span>
-        {parents && <>child of <b>{tc(req.father_name) || '—'}</b> and <b>{tc(req.mother_name) || '—'}</b>, </>}
-        {req.birth_date && <>alleged to have been born on <b>{fmtLong(req.birth_date)}</b>{req.birth_place ? <> in <b>{tc(req.birth_place)}</b></> : null}, </>}
-        was <b>not {verb}</b> in our parish and cannot be found in the records of this office despite diligent and thorough research.
+        This is to certify that the <b>{record} RECORD</b> of <b>{name}</b> child of{' '}
+        <b>{tc(req.father_name) || '—'}</b> and <b>{tc(req.mother_name) || '—'}</b>
+        {req.birth_date && <> alleged to have been born on <b>{fmtLong(req.birth_date)}</b>{req.birth_place ? <> in <b>{tc(req.birth_place)}</b></> : null}</>}
+        {' '}was <b>not {verb}</b> in our parish and cannot be found in the records of this office despite diligent and thorough research.
       </p>
       <p style={S.body}>
-        In view of the foregoing, this office cannot issue a certificate of {sacrament.toLowerCase()} for <b>{req.subject_name}</b> as
-        partial requirement in <b>{tc(req.destination_church)}{req.destination_city ? `, ${tc(req.destination_city)}` : ''}</b> for <b>{sacrament}</b>.
-      </p>
-      <p style={{ ...S.body, textAlign: 'center', fontSize: '16px' }}>
-        Given this <b>{dayOf(issued.issued_at)}</b>.
+        In view of the foregoing, this office cannot issue the <b>{sacrament} CERTIFICATE</b> of <b>{name}</b> as partial
+        requirement in <b>{tc(req.destination_church)}{req.destination_city ? `, ${tc(req.destination_city)}` : ''}</b> for <b>{sacrament}</b>.
+        {' '}Given this <b>{dayOf(issued.issued_at)}</b>.
       </p>
     </>
   );
 }
 
-export default function Certificate({ req, record, issued, innerRef }) {
-  const type = req.certificate_type; // baptismal | confirmation | no_record_baptism | no_record_confirmation
-  const noRecord = type.startsWith('no_record');
-  const kind = type.includes('baptism') ? 'baptism' : 'confirmation';
-  const digital = req.format === 'digital';
-  const r = record || {};
-  const title = noRecord ? 'Certificate of No Record' : kind === 'baptism' ? 'Certificate of Baptism' : 'Certificate of Confirmation';
+const TEMPLATES = {
+  baptismal: { title: 'Certificate of Baptism', Body: BaptismBody },
+  confirmation: { title: 'Certificate of Confirmation', Body: ConfirmationBody },
+  no_record_baptism: { title: 'Certificate of No Record', Body: NoRecordBody },
+  no_record_confirmation: { title: 'Certificate of No Record', Body: NoRecordBody },
+};
 
+export default function Certificate({ req, record, issued, innerRef }) {
+  const { title, Body } = TEMPLATES[req.certificate_type];
+  const digital = req.format === 'digital';
   return (
     <div ref={innerRef} style={S.page}>
       <Header title={title} />
-      {noRecord
-        ? <NoRecordBody req={req} issued={issued} />
-        : kind === 'baptism'
-          ? <BaptismBody req={req} r={r} issued={issued} />
-          : <ConfirmationBody req={req} r={r} issued={issued} />}
+      <Body req={req} r={record || {}} issued={issued} />
       <Footer issued={issued} digital={digital} />
     </div>
   );
 }
+
+
+

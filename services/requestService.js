@@ -110,7 +110,7 @@ const KINDS = {
   baptismal: { code: REF_CODES.baptismal, parse: parseBaptismal },
   confirmation: { code: REF_CODES.confirmation, parse: parseConfirmation },
   no_record_baptism: { code: REF_CODES.no_record_baptism, parse: parseNoRecord(true) },
-  no_record_confirmation: { code: REF_CODES.no_record_confirmation, parse: parseNoRecord(false) },
+  no_record_confirmation: { code: REF_CODES.no_record_confirmation, parse: parseNoRecord(true) },
 };
 
 // ---- shared rules: contact, consent, format, payment, proof ----

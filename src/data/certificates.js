@@ -35,7 +35,8 @@ export const CONFIRMATION_PURPOSES = [
 // No Record certificates. askBirth: only the baptism form asks for date / place of birth (per the draft).
 export const NO_RECORD_TYPES = {
   baptism: { title: 'No Record of Baptism', askBirth: true },
-  confirmation: { title: 'No Record of Confirmation', askBirth: false },
+  confirmation: { title: 'No Record of Confirmation', askBirth: true },
+
 };
 // TODO: fees for No Record certificates are not set yet. Sample amount only.
 export const NO_RECORD_FEE = 100;
