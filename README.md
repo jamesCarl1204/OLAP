@@ -46,18 +46,26 @@ The system has one internal account type: **Parish Staff**. Priest approval, if 
 OLAP/
 ├── public/
 ├── src/
-│   ├── main.jsx
 │   ├── App.jsx
-│   ├── styles/
-│   ├── data/
-│   ├── layouts/
+│   ├── main.jsx
+│   ├── pages/
+│   │   ├── Landing/
+│   │   ├── Login/
+│   │   ├── Request/
+│   │   └── Staff/
 │   ├── components/
-│   └── features/
+│   │   └── layout/
+│   ├── layouts/
+│   ├── data/
+│   ├── assets/
+│   └── styles/
 ├── index.html
 ├── vite.config.js
 ├── package.json
 └── README.md
 ```
+
+Each page section keeps its page-specific components, data, and styles together. Shared layout components, application data, assets, and global styles remain in their respective top-level folders.
 
 ## Getting Started
 
