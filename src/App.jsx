@@ -20,7 +20,7 @@ import MassIntentionPage from './pages/Request/MassIntentionPage.jsx';
 import BaptismsPage from './pages/Staff/BaptismsPage.jsx';
 import MassIntentionsPage from './pages/Staff/MassIntentionsPage.jsx';
 import MarriageBookingsPage from './pages/Staff/MarriageBookingsPage.jsx';
-import ProtectedRoute from './features/auth/ProtectedRoute.jsx';
+import ProtectedRoute from './pages/Login/ProtectedRoute.jsx';
 import MarriageBookingPage from './pages/Request/MarriageBookingPage.jsx';
 
 function ScrollToHash() {
@@ -37,7 +37,6 @@ export default function App() {
     <>
       <ScrollToHash />
       <Routes>
-        {/* Public site (with header + footer) */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -49,8 +48,6 @@ export default function App() {
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
           <Route path="/register/marriage" element={<MarriageBookingPage />} />
         </Route>
-
-        {/* Staff portal (sidebar layout), protected */}
         <Route element={<ProtectedRoute />}>
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<DashboardPage />} />
