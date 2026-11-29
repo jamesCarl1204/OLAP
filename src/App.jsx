@@ -2,26 +2,26 @@ import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout/PublicLayout.jsx';
 import StaffLayout from './layouts/StaffLayout/StaffLayout.jsx';
-import LandingPage from './features/landing/pages/LandingPage.jsx';
-import AuthPage from './features/auth/pages/AuthPage.jsx';
-import RequestPage from './features/certificates/pages/RequestPage.jsx';
-import BaptismalRequestPage from './features/certificates/pages/BaptismalRequestPage.jsx';
-import ConfirmationRequestPage from './features/certificates/pages/ConfirmationRequestPage.jsx';
-import DashboardPage from './features/staff/pages/DashboardPages.jsx';
-import RequestsPage from './features/staff/pages/RequestPage.jsx';
-import RequestDetailPage from './features/staff/pages/RequestDetailPage.jsx';
-import PaymentsPage from './features/staff/pages/PaymentsPage.jsx';
-import CertificatesPage from './features/staff/pages/CertificatesPage.jsx';
-import RecordsPage from './features/staff/pages/RecordsPage.jsx';
-import EmailsPage from './features/staff/pages/EmailsPage.jsx';
-import NoRecordRequestPage from './features/certificates/pages/NoRecordRequestPage.jsx';
-import BaptismRegistrationPage from './features/certificates/pages/BaptismRegistrationPage.jsx';
-import MassIntentionPage from './features/certificates/pages/MassIntentionPage.jsx';
-import BaptismsPage from './features/staff/pages/BaptismPage.jsx';
-import MassIntentionsPage from './features/staff/pages/MassIntentionsPage.jsx';
-import MarriageBookingsPage from './features/staff/pages/MarriageBookingsPage.jsx';
+import LandingPage from './pages/Landing/LandingPage.jsx';
+import LoginPage from './pages/Login/LoginPage.jsx';
+import RequestPage from './pages/Request/RequestPage.jsx';
+import BaptismalRequestPage from './pages/Request/BaptismalRequestPage.jsx';
+import ConfirmationRequestPage from './pages/Request/ConfirmationRequestPage.jsx';
+import DashboardPage from './pages/Staff/DashboardPage.jsx';
+import RequestsPage from './pages/Staff/RequestsPage.jsx';
+import RequestDetailPage from './pages/Staff/RequestDetailPage.jsx';
+import PaymentsPage from './pages/Staff/PaymentsPage.jsx';
+import CertificatesPage from './pages/Staff/CertificatesPage.jsx';
+import RecordsPage from './pages/Staff/RecordsPage.jsx';
+import EmailsPage from './pages/Staff/EmailsPage.jsx';
+import NoRecordRequestPage from './pages/Request/NoRecordRequestPage.jsx';
+import BaptismRegistrationPage from './pages/Request/BaptismRegistrationPage.jsx';
+import MassIntentionPage from './pages/Request/MassIntentionPage.jsx';
+import BaptismsPage from './pages/Staff/BaptismsPage.jsx';
+import MassIntentionsPage from './pages/Staff/MassIntentionsPage.jsx';
+import MarriageBookingsPage from './pages/Staff/MarriageBookingsPage.jsx';
 import ProtectedRoute from './features/auth/ProtectedRoute.jsx';
-import MarriageBookingPage from './features/certificates/pages/MarriageBookingPage.jsx';
+import MarriageBookingPage from './pages/Request/MarriageBookingPage.jsx';
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -40,30 +40,30 @@ export default function App() {
         {/* Public site (with header + footer) */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<AuthPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/request" element={<RequestPage />} />
           <Route path="/request/baptismal" element={<BaptismalRequestPage />} />
           <Route path="/request/confirmation" element={<ConfirmationRequestPage />} />
-          <Route path="/request/no-record/:kind" element={<NoRecordRequestPage />} /> 
+          <Route path="/request/no-record/:kind" element={<NoRecordRequestPage />} />
           <Route path="/register/baptism" element={<BaptismRegistrationPage />} />
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
           <Route path="/register/marriage" element={<MarriageBookingPage />} />
-         </Route>
+        </Route>
 
         {/* Staff portal (sidebar layout), protected */}
-     <Route element={<ProtectedRoute />}>
-        <Route path="/staff" element={<StaffLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="requests" element={<RequestsPage />} />
-        <Route path="requests/:id" element={<RequestDetailPage />} />
-        <Route path="payments" element={<PaymentsPage />} />
-        <Route path="certificates" element={<CertificatesPage />} />
-        <Route path="records" element={<RecordsPage />} />
-        <Route path="emails" element={<EmailsPage />} />
-        <Route path="baptisms" element={<BaptismsPage />} />
-        <Route path="masses" element={<MassIntentionsPage />} />
-        <Route path="marriages" element={<MarriageBookingsPage />} />
-        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/staff" element={<StaffLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="requests" element={<RequestsPage />} />
+            <Route path="requests/:id" element={<RequestDetailPage />} />
+            <Route path="payments" element={<PaymentsPage />} />
+            <Route path="certificates" element={<CertificatesPage />} />
+            <Route path="records" element={<RecordsPage />} />
+            <Route path="emails" element={<EmailsPage />} />
+            <Route path="baptisms" element={<BaptismsPage />} />
+            <Route path="masses" element={<MassIntentionsPage />} />
+            <Route path="marriages" element={<MarriageBookingsPage />} />
+          </Route>
         </Route>
       </Routes>
     </>
