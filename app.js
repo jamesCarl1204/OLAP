@@ -5,6 +5,7 @@ import authRoutes from './routes/authRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
 
+app.set('trust proxy', 1);
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
