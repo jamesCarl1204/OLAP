@@ -5,10 +5,12 @@ import authRoutes from './routes/authRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
 
-app.set('trust proxy', 1);
+
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cookieParser());
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/staff', staffRoutes);
