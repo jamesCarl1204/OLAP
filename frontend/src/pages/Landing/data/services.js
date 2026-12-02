@@ -1,5 +1,5 @@
 import baptimsImg from '../../../assets/baptimsReg.jpg'
-
+import confirmationImg from '../../../assets/confirmation.jpg'
 export const SERVICES = [
   { id: 'baptism', title: 'Baptismal Certificate Request', navLabel: 'Baptismal Certificates',
     desc: 'Submit an online request for a copy of an existing baptismal certificate.',
@@ -21,7 +21,7 @@ export const SERVICES = [
   { id: 'confirmation', title: 'Confirmation Certificate Request', navLabel: 'Confirmation Certificates',
     desc: 'Submit a request for a copy of an existing Confirmation record.',
     badge: 'Certificate Request', icon: 'fa-solid fa-dove',
-    img: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80',
+    img: confirmationImg,
     cta: 'Request Certificate',
     to: '/request/confirmation' },
   { id: 'no-record', title: 'No Record Certificate Request', navLabel: 'No Record Certificates',
