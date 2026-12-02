@@ -1,3 +1,5 @@
+import baptimsImg from '../../../assets/baptimsReg.jpg'
+
 export const SERVICES = [
   { id: 'baptism', title: 'Baptismal Certificate Request', navLabel: 'Baptismal Certificates',
     desc: 'Submit an online request for a copy of an existing baptismal certificate.',
@@ -37,7 +39,7 @@ export const SERVICES = [
    { id: 'baptism-registration', title: 'Baptism Registration', navLabel: 'Baptism Registration',
   desc: 'Register a child for baptism: choose a schedule, submit the form and requirements, and pay the baptism fee.',
   badge: 'Parish Service', icon: 'fa-solid fa-water',
-  img: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80',
+  img: baptimsImg,
   cta: 'Register for Baptism',
   to: '/register/baptism' },
   { id: 'mass-intention', title: 'Pamisa / Mass Intention', navLabel: 'Mass Intention',
