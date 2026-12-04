@@ -16,7 +16,6 @@ export async function processOutbox() {
           textContent: m.body,
         };
         if (m.pdf_storage_key && m.template_key === 'digital_certificate') {
-          // Kinukuha ang PDF mula sa B2 imbes na sa local disk
           const buf = await getObjectBuffer(m.pdf_storage_key);
           body.attachment = [{ name: path.basename(m.pdf_storage_key), content: buf.toString('base64') }];
         }

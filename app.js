@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
+import { processOutbox } from './services/emailService.js';
 
 
 const app = express();
@@ -21,4 +22,5 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Server error.' });
 });
 
+setInterval(() => processOutbox().catch((e) => console.error('Outbox error', e)), 30000);
 app.listen(process.env.PORT || 4000, () => console.log('API running'));
