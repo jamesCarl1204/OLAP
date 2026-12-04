@@ -1,9 +1,8 @@
-import { PROOF_DIR } from '../config/uploads.js';
 import { pool } from '../config/db.js';
 import { runAction, HttpError } from '../services/certificateWorkflow.js';
 import * as staff from '../services/staffService.js';
 import { findFile } from '../models/fileModel.js';
-import { getObject } from '../services/storage.js';
+import { getObject } from '../services/fileStorage.js';
 
 export async function listRequests(_req, res) { res.json(await staff.listRequestsForStaff()); }
 export async function listBaptisms(_req, res) { res.json(await staff.listBaptismsForStaff()); }
@@ -22,15 +21,23 @@ export async function act(req, res) {
   }
 }
 
+async function streamFromB2(res, key, mime) {
+  try {
+    const obj = await getObject(key);
+    res.type(mime);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, no-store');
+    obj.Body.on('error', () => res.destroy());
+    obj.Body.pipe(res);
+  } catch {
+    if (!res.headersSent) res.status(404).json({ message: 'File not found.' });
+  }
+}
+
 export async function getFile(req, res) {
   const f = await findFile(Number(req.params.id));
   if (!f) return res.status(404).json({ message: 'File not found.' });
-  const buf = await getObject(f.storage_key).catch(() => null);
-  if (!buf) return res.status(404).json({ message: 'File not found.' });
-  res.type(f.mime_type);
-  res.set('X-Content-Type-Options', 'nosniff');
-  res.set('Cache-Control', 'private, no-store');
-  res.send(buf);
+  return streamFromB2(res, f.storage_key, f.mime_type);
 }
 
 export async function getCertificatePdf(req, res) {
@@ -38,9 +45,5 @@ export async function getCertificatePdf(req, res) {
     'SELECT pdf_storage_key FROM issued_certificates WHERE request_id = ? AND revoked_at IS NULL ORDER BY id DESC LIMIT 1',
     [Number(req.params.id)]);
   if (!i?.pdf_storage_key) return res.status(404).json({ message: 'PDF not generated.' });
-  const buf = await getObject(i.pdf_storage_key).catch(() => null);
-  if (!buf) return res.status(404).json({ message: 'File not found.' });
-  res.type('application/pdf');
-  res.set('Cache-Control', 'private, no-store');
-  res.send(buf);
+  return streamFromB2(res, i.pdf_storage_key, 'application/pdf');
 }

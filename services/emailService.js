@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { getObject } from './storage.js';
+import { getObjectBuffer } from './fileStorage.js';
 import { listQueued, markSent, markFailed } from '../models/emailModel.js';
 
 let running = false;
@@ -16,7 +16,8 @@ export async function processOutbox() {
           textContent: m.body,
         };
         if (m.pdf_storage_key && m.template_key === 'digital_certificate') {
-          const buf = await getObject(m.pdf_storage_key);
+          // Kinukuha ang PDF mula sa B2 imbes na sa local disk
+          const buf = await getObjectBuffer(m.pdf_storage_key);
           body.attachment = [{ name: path.basename(m.pdf_storage_key), content: buf.toString('base64') }];
         }
         const res = await fetch('https://api.brevo.com/v3/smtp/email', {

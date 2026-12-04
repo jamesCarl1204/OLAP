@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from '../config/db.js';
-import { UPLOAD_DIR } from '../config/uploads.js';
+import { putBuffer } from './fileStorage.js';
 
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 const asset = (f) => { const p = path.join(ASSETS, f); return fs.existsSync(p) ? p : null; };
@@ -22,11 +22,12 @@ export async function buildBaptismPdf(snapshot, issued) {
   const q = snapshot.request;
   const r = snapshot.record ?? {};
   const key = `certificates/${issued.certificate_no || q.reference_no}.pdf`;
-  await fs.promises.mkdir(path.join(UPLOAD_DIR, 'certificates'), { recursive: true });
 
+  // In-memory ang PDF, tapos i-upload sa B2 sa dulo.
   const doc = new PDFDocument({ size: 'A4', margin: 56 });
-  const out = fs.createWriteStream(path.join(UPLOAD_DIR, key));
-  doc.pipe(out);
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const finished = new Promise((res, rej) => { doc.on('end', res); doc.on('error', rej); });
 
   const L = 56, W = doc.page.width - 112, V = 168; // left, content width, value column x
 
@@ -102,7 +103,8 @@ export async function buildBaptismPdf(snapshot, issued) {
   doc.font('Times-Roman').fontSize(12).text('Parish Priest', 300, doc.y, { width: W - 244 + 56, align: 'center' });
 
   doc.end();
-  await new Promise((res, rej) => { out.on('finish', res); out.on('error', rej); });
+  await finished;
+  await putBuffer(key, Buffer.concat(chunks), 'application/pdf');
   return { storage_key: key };
 }
 

@@ -147,15 +147,13 @@ export async function submitCertificateRequest(kind, body, file) {
 
   const person = cfg.parse(body);
   const { contact, payment, proofType } = parseCommon(body, file);
-
-const stored = proofType ? await storeFile(file, proofType, 'payment-proofs') : null;
+  const stored = proofType ? await storeFile(file, proofType, 'payment-proofs') : null;
   try {
     return await createCertificateRequest({
       type: kind, code: cfg.code, person, contact, payment, file: stored, consentVersion: CONSENT_VERSION,
     });
   } catch (e) {
-    // The DB rolled back, so do not leave an orphan file behind.
-if (stored) await removeStored([stored]);
+    if (stored) await removeStored([stored]);
     throw e;
   }
 }
