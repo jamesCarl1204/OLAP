@@ -1,7 +1,4 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { PROOF_DIR } from '../config/uploads.js';
+import { storeFile, removeStored } from './fileStorage.js';
 import { REF_CODES } from '../utils/reference.js';
 import { createCertificateRequest } from '../models/requestModel.js';
 
@@ -140,18 +137,7 @@ function parseCommon(b, file) {
   return { contact: { email, phone, format }, payment, proofType };
 }
 
-// ---- file storage ----
-async function storeProof(file, proofType) {
-  const storageKey = `payment-proofs/${crypto.randomUUID()}.${proofType.ext}`;
-  await fs.writeFile(path.join(PROOF_DIR, storageKey), file.buffer, { flag: 'wx' });
-  return {
-    storage_key: storageKey,
-    original_name: path.basename(file.originalname || 'proof').slice(0, 255),
-    mime_type: proofType.mime,
-    size_bytes: file.size,
-    sha256: crypto.createHash('sha256').update(file.buffer).digest('hex'),
-  };
-}
+
 
 // ---- entry point used by the controller ----
 // kind: 'baptismal' | 'confirmation' | 'no_record_baptism' | 'no_record_confirmation'. Returns the reference number.
@@ -162,14 +148,14 @@ export async function submitCertificateRequest(kind, body, file) {
   const person = cfg.parse(body);
   const { contact, payment, proofType } = parseCommon(body, file);
 
-  const stored = proofType ? await storeProof(file, proofType) : null;
+const stored = proofType ? await storeFile(file, proofType, 'payment-proofs') : null;
   try {
     return await createCertificateRequest({
       type: kind, code: cfg.code, person, contact, payment, file: stored, consentVersion: CONSENT_VERSION,
     });
   } catch (e) {
     // The DB rolled back, so do not leave an orphan file behind.
-    if (stored) await fs.unlink(path.join(PROOF_DIR, stored.storage_key)).catch(() => {});
+if (stored) await removeStored([stored]);
     throw e;
   }
 }

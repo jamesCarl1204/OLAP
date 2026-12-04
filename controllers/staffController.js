@@ -3,6 +3,7 @@ import { pool } from '../config/db.js';
 import { runAction, HttpError } from '../services/certificateWorkflow.js';
 import * as staff from '../services/staffService.js';
 import { findFile } from '../models/fileModel.js';
+import { getObject } from '../services/storage.js';
 
 export async function listRequests(_req, res) { res.json(await staff.listRequestsForStaff()); }
 export async function listBaptisms(_req, res) { res.json(await staff.listBaptismsForStaff()); }
@@ -24,12 +25,12 @@ export async function act(req, res) {
 export async function getFile(req, res) {
   const f = await findFile(Number(req.params.id));
   if (!f) return res.status(404).json({ message: 'File not found.' });
+  const buf = await getObject(f.storage_key).catch(() => null);
+  if (!buf) return res.status(404).json({ message: 'File not found.' });
   res.type(f.mime_type);
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Cache-Control', 'private, no-store');
-  res.sendFile(f.storage_key, { root: PROOF_DIR }, (err) => {
-    if (err && !res.headersSent) res.status(404).json({ message: 'File not found.' });
-  });
+  res.send(buf);
 }
 
 export async function getCertificatePdf(req, res) {
@@ -37,9 +38,9 @@ export async function getCertificatePdf(req, res) {
     'SELECT pdf_storage_key FROM issued_certificates WHERE request_id = ? AND revoked_at IS NULL ORDER BY id DESC LIMIT 1',
     [Number(req.params.id)]);
   if (!i?.pdf_storage_key) return res.status(404).json({ message: 'PDF not generated.' });
+  const buf = await getObject(i.pdf_storage_key).catch(() => null);
+  if (!buf) return res.status(404).json({ message: 'File not found.' });
   res.type('application/pdf');
   res.set('Cache-Control', 'private, no-store');
-  res.sendFile(i.pdf_storage_key, { root: PROOF_DIR }, (err) => {
-    if (err && !res.headersSent) res.status(404).json({ message: 'File not found.' });
-  });
+  res.send(buf);
 }
