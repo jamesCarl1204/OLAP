@@ -227,11 +227,11 @@ export default function MassIntention() {
            <span className={base.optIcon}><i className="fa-solid fa-hand-holding-dollar" /></span>
            <span className={base.optText}><strong>Pay at the Parish Office</strong><small>Pay the offering directly to the authorized parish staff.</small></span>
          </label>
-          <label className={`${base.option} ${pay.method === 'cash' ? base.picked : ''}`}>
-            <input type="radio" name="method" value="cash" checked={pay.method === 'cash'} onChange={setPayField} />
-            <span className={base.optIcon}><i className="fa-solid fa-hand-holding-dollar" /></span>
-            <span className={base.optText}><strong>Cash at the Parish Office</strong><small>Pay the offering directly to the authorized parish staff.</small></span>
-          </label>
+         <label className={`${base.option} ${pay.method === 'gcash' ? base.picked : ''}`}>
+           <input type="radio" name="method" value="gcash" checked={pay.method === 'gcash'} onChange={setPayField} />
+           <span className={base.optIcon}><i className="fa-solid fa-mobile-screen" /></span>
+           <span className={base.optText}><strong>GCash</strong><small>Send the offering to the parish GCash account, then upload your receipt.</small></span>
+         </label>
 
           {pay.method === 'gcash' && (
             <fieldset>

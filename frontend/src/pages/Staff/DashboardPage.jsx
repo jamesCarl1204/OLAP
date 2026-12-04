@@ -81,7 +81,7 @@ export default function DashboardPage() {
               {byStatus.map(({ key, n }) => (
                 <div key={key} className={styles.bar}>
                   <div><span>{STATUS[key].label}</span><b>{n}</b></div>
-                  <div className={styles.track}><div className={styles.fill} style={{ width: `${(n / requests.length) * 100}%` }} /></div>
+                  <div className={styles.track}><div className={styles.fill} style={{ width: `${requests.length ?(n / requests.length) * 100 : 0}%` }} /></div>
                 </div>
               ))}
             </div>

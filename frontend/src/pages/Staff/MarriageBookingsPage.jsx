@@ -13,19 +13,19 @@ const TABS = [
 ];
 
 const STATUS = {
-  pending: { label: 'Pending', tone: 'warning' },
-  approved: { label: 'Approved', tone: 'success' },
-  completed: { label: 'Completed', tone: 'success' },
-  rejected: { label: 'Rejected', tone: 'danger' },
-  on_hold: { label: 'On hold', tone: 'warning' },
+  pending: { label: 'Pending', tone: 'warn' },
+  approved: { label: 'Approved', tone: 'ok' },
+  completed: { label: 'Completed', tone: 'done' },
+  rejected: { label: 'Rejected', tone: 'bad' },
+  on_hold: { label: 'On hold', tone: 'muted' },
 };
 
 const PAYMENT = {
-  pending: { label: 'For verification', tone: 'warning' },
-  paid_on_pickup: { label: 'Pay on pickup', tone: 'muted' },
-  verified: { label: 'Verified', tone: 'success' },
-  paid: { label: 'Paid', tone: 'success' },
-  rejected: { label: 'Rejected', tone: 'danger' },
+  pending: { label: 'For verification', tone: 'info' },
+  paid_on_pickup: { label: 'Pay on pickup', tone: 'info' },
+  verified: { label: 'Verified', tone: 'ok' },
+  paid: { label: 'Paid', tone: 'ok' },
+  rejected: { label: 'Rejected', tone: 'bad' },
 };
 
 const titleCase = (value) => String(value || '—').replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
