@@ -38,9 +38,7 @@ export default function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <Link to="/login" className={styles.staffLoginBtn}>
-            <i className="fa-solid fa-user-lock" /> Staff Login
-          </Link>
+          
           <Link to="/request" className={styles.portalBtn}>
             <i className="fa-solid fa-calendar-check" /> Book Now
           </Link>
