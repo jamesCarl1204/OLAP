@@ -13,7 +13,7 @@ export default function Header() {
         <Link to="/#home" className={styles.brand}>
           <span className={styles.logo}><span><i className="fa-solid fa-church" /></span></span>
           <span className={styles.brandText}>
-            <strong>OLAP <em>PIMS Analytics</em></strong>
+            <strong>OLAP <em></em></strong>
             <small>Our Lady of the Airways Parish</small>
           </span>
         </Link>
@@ -57,9 +57,7 @@ export default function Header() {
           <Link to="/#about" onClick={close}>About</Link>
           <Link to="/#services" onClick={close}>Services</Link>
           <Link to="/#contact" onClick={close}>Contact</Link>
-          <Link to="/login" onClick={close} className={styles.mobileStaffLogin}>
-            <i className="fa-solid fa-user-lock" /> Staff Login
-          </Link>
+         
           <Link to="/request" onClick={close} className={styles.mobilePortal}>
             <i className="fa-solid fa-calendar-check" /> Book Now
           </Link>
