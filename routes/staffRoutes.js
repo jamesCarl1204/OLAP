@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
 import { listMarriages } from '../controllers/marriageController.js';
 import { listRequests, listBaptisms, listMasses, searchRegistry, act, getFile, getCertificatePdf } from '../controllers/staffController.js';
+import { actBaptism, actMass, actMarriage, retryEmailCtl, listRecords } from '../controllers/staffModuleController.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
@@ -14,5 +15,10 @@ router.post('/requests/:id/:action', act);
 router.get('/files/:id', getFile);
 router.get('/marriages', listMarriages);
 router.get('/requests/:id/certificate.pdf', getCertificatePdf);
+router.post('/baptisms/:id/:action', actBaptism);
+router.post('/masses/:id/:action', actMass);
+router.post('/marriages/:id/:action', actMarriage);
+router.post('/emails/:id/retry', retryEmailCtl);
+router.get('/records', listRecords);
 
 export default router;
