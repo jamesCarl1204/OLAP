@@ -4,7 +4,7 @@ export const SERVICES = [
   { id: 'baptism', title: 'Baptismal Certificate Request', navLabel: 'Baptismal Certificates',
     desc: 'Submit an online request for a copy of an existing baptismal certificate.',
     badge: 'Certificate Request', icon: 'fa-solid fa-water-ladder',
-    img: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80',
+    img: 'https://placehold.co/800x400/16263E/C5A467?text=Baptismal+Certificate',
     cta: 'Request Document',
     to: '/request/baptismal' },
   // { id: 'marriage-certificate', title: 'Marriage Certificate Request', navLabel: 'Marriage Certificates',
