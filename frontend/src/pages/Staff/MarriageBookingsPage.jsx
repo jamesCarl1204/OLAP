@@ -3,6 +3,7 @@ import Badge from './components/Badge.jsx';
 import { useStaff } from './data/store.js';
 import { peso, fmtDate, fmtDateTime } from './data/mock.js';
 import styles from './styles/Staff.module.css';
+import MarriageActions from './components/MarriageActions.jsx';
 
 const TABS = [
   { id: 'all', label: 'All' },
@@ -96,6 +97,7 @@ function Detail({ booking, events }) {
           ))}
         </ul>
       ) : <p className={styles.empty}>No activity recorded yet.</p>}
+      <MarriageActions key={booking.id + booking.status} booking={booking} />
       {booking.reject_reason && <p className={styles.note} style={{ marginTop: '1rem' }}><b>Rejection reason:</b> {booking.reject_reason}</p>}
     </div>
   );

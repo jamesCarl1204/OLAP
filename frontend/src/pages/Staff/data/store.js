@@ -176,14 +176,28 @@ async function act(id, action, body = {}) {
 
 const ask = (msg) => { const v = window.prompt(msg); return v && v.trim() ? v.trim() : null; };
 
-const unavailable = () => {
-  if (typeof window !== 'undefined') {
-    window.alert('This action is unavailable because the parish backend is not connected for this service yet. No changes were saved and no email was sent.');
+async function actM(path, id, action, body, refresh) {
+  try {
+    const res = await fetch(`/api/staff/${path}/${id}/${action}`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (res.status === 401) { window.location.assign('/login'); return false; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) window.alert(data.message || 'Action failed.');
+    await refresh();
+    await refreshStaff();
+    return res.ok;
+  } catch {
+    window.alert('Cannot reach the server. Nothing was changed.');
+    return false;
   }
-};
+}
+const sched = (s) => ({ date: s.date, time: s.time });
+const reasoned = (msg, fn) => (id, reason) => { const r = reason ?? ask(msg); return r && fn(id, r); };
 
 export const actions = {
-  // certificate requests (connected)
+  // certificate requests
   start: (id) => act(id, 'start'),
   resume: (id) => act(id, 'resume'),
   hold: (id, reason) => { const r = reason ?? ask('Reason for putting this request on hold (emailed to the requester):'); return r && act(id, 'hold', { reason: r }); },
@@ -196,12 +210,36 @@ export const actions = {
   generate: (id, signedBy) => act(id, 'generate', { signed_by: signedBy }),
   sendEmail: (id, kind, mail) => act(id, kind === 'certificate' ? 'send-email' : 'notify-pickup', { subject: mail.subject, body: mail.body }),
   release: (id) => { const n = ask('Name of the person who claimed the certificate (valid ID checked):'); return n && act(id, 'release', { claimed_by: n }); },
-  retryEmail: unavailable,
 
-  // baptism registration and mass intention staff actions (not connected yet)
-  createBaptism: unavailable, verifyBaptismPayment: unavailable, rejectBaptismPayment: unavailable,
-  holdBaptism: unavailable, resumeBaptism: unavailable, approveBaptism: unavailable,
-  rejectBaptism: unavailable, completeBaptism: unavailable,
-  createMass: unavailable, markMassPaid: unavailable, rejectMassPayment: unavailable,
-  approveMass: unavailable, rejectMass: unavailable, completeMass: unavailable,
+  // baptism
+  verifyBaptismPayment: (id) => actM('baptisms', id, 'verify-payment', {}, refreshBaptisms),
+  rejectBaptismPayment: (id, reason) => actM('baptisms', id, 'reject-payment', { reason }, refreshBaptisms),
+  holdBaptism: (id, reason) => actM('baptisms', id, 'hold', { reason }, refreshBaptisms),
+  resumeBaptism: (id) => actM('baptisms', id, 'resume', {}, refreshBaptisms),
+  approveBaptism: (id, s) => actM('baptisms', id, 'approve', sched(s), refreshBaptisms),
+  rejectBaptism: (id, reason) => actM('baptisms', id, 'reject', { reason }, refreshBaptisms),
+  completeBaptism: (id, info) => actM('baptisms', id, 'complete', info, refreshBaptisms),
+
+  // mass
+  markMassPaid: (id) => actM('masses', id, 'verify-payment', {}, refreshMasses),
+  rejectMassPayment: (id, reason) => actM('masses', id, 'reject-payment', { reason }, refreshMasses),
+  approveMass: (id, s) => actM('masses', id, 'approve', sched(s), refreshMasses),
+  rejectMass: (id, reason) => actM('masses', id, 'reject', { reason }, refreshMasses),
+  completeMass: (id) => actM('masses', id, 'complete', {}, refreshMasses),
+
+  // marriage
+  verifyMarriagePayment: (id) => actM('marriages', id, 'verify-payment', {}, refreshMarriages),
+  rejectMarriagePayment: reasoned('Reason for rejecting the payment (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject-payment', { reason }, refreshMarriages)),
+  approveMarriage: (id, s) => actM('marriages', id, 'approve', sched(s), refreshMarriages),
+  rejectMarriage: reasoned('Reason for rejecting this booking (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject', { reason }, refreshMarriages)),
+  holdMarriage: (id) => actM('marriages', id, 'hold', { reason: ask('Reason for putting on hold (leave blank for no email):') || '' }, refreshMarriages),
+  resumeMarriage: (id) => actM('marriages', id, 'resume', {}, refreshMarriages),
+  completeMarriage: (id) => actM('marriages', id, 'complete', {}, refreshMarriages),
+
+  // email
+  retryEmail: async (id) => {
+    const res = await fetch(`/api/staff/emails/${id}/retry`, { method: 'POST', credentials: 'include' });
+    if (!res.ok) window.alert((await res.json().catch(() => ({}))).message || 'Retry failed.');
+    await refreshStaff();
+  },
 };
