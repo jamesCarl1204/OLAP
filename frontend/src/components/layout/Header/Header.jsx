@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { SERVICES } from "../../../pages/Landing/data/services.js";
+import { Link, useLocation } from 'react-router-dom';
+import { SERVICES } from '../../../pages/Landing/data/services.js';
 import styles from './Header.module.css';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { pathname, hash } = useLocation();
   const close = () => setOpen(false);
+
+  const isHome = pathname === '/' && (!hash || hash === '#home');
+  const isAbout = pathname === '/' && hash === '#about';
+  const isServices = pathname === '/' && (hash === '#services' || hash.startsWith('#service-'));
+  const isContact = pathname === '/' && hash === '#contact';
 
   return (
     <header className={styles.header}>
@@ -13,20 +19,20 @@ export default function Header() {
         <Link to="/#home" className={styles.brand}>
           <span className={styles.logo}><span><i className="fa-solid fa-church" /></span></span>
           <span className={styles.brandText}>
-            <strong>OLAP <em></em></strong>
+            <strong>OLAP</strong>
             <small>Our Lady of the Airways Parish</small>
           </span>
         </Link>
 
         <nav className={styles.nav}>
-          <Link to="/#home">Home</Link>
-          <Link to="/#about">About</Link>
+          <Link to="/#home" className={isHome ? styles.active : ''}>Home</Link>
+          <Link to="/#about" className={isAbout ? styles.active : ''}>About</Link>
           <div className={styles.dropdown}>
-            <button className={styles.dropBtn}>
+            <button type="button" className={`${styles.dropBtn} ${isServices ? styles.active : ''}`}>
               Services <i className="fa-solid fa-chevron-down" />
             </button>
             <div className={styles.menu}>
-              <div className={styles.menuTitle}>Proposed Parish Services</div>
+              <div className={styles.menuTitle}>Parish Services</div>
               {SERVICES.map((s) => (
                 <Link key={s.id} to={`/#service-${s.id}`}>
                   <i className={s.icon} /> {s.navLabel}
@@ -34,17 +40,16 @@ export default function Header() {
               ))}
             </div>
           </div>
-          <Link to="/#contact">Contact</Link>
+          <Link to="/#contact" className={isContact ? styles.active : ''}>Contact</Link>
         </nav>
 
         <div className={styles.actions}>
-          
           <Link to="/request" className={styles.portalBtn}>
-            <i className="fa-solid fa-calendar-check" /> Book Now
+            <i className="fa-regular fa-calendar-check" /> Book Now
           </Link>
         </div>
 
-        <button className={styles.burger} onClick={() => setOpen(!open)} aria-label="Menu">
+        <button type="button" className={styles.burger} onClick={() => setOpen(!open)} aria-label="Menu">
           <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-bars'}`} />
         </button>
       </div>
@@ -55,9 +60,8 @@ export default function Header() {
           <Link to="/#about" onClick={close}>About</Link>
           <Link to="/#services" onClick={close}>Services</Link>
           <Link to="/#contact" onClick={close}>Contact</Link>
-         
           <Link to="/request" onClick={close} className={styles.mobilePortal}>
-            <i className="fa-solid fa-calendar-check" /> Book Now
+            <i className="fa-regular fa-calendar-check" /> Book Now
           </Link>
         </div>
       )}
