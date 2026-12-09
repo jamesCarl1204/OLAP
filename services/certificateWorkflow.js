@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import * as M from '../models/certificateModel.js';
 import { nextReference, REF_CODES } from '../utils/reference.js';
 import { attachPdf } from './certificatePdf.js';
+import { processOutbox } from './emailService.js';
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -175,6 +176,7 @@ const ACTIONS = {
     const claimedBy = String(b.claimed_by ?? '').trim();
     if (!claimedBy || claimedBy.length > 255) throw bad('Enter the name of the person who claimed the certificate.');
     await M.setClaimed(c, r.id, claimedBy);
+        if (r.pay_method === 'pickup' && r.pay_id) await M.markPaymentVerified(c, r.pay_id, u);
     await move(c, r, 'released', u, `Released to ${claimedBy}.`);
   },
 };
@@ -204,4 +206,5 @@ export async function runAction(id, name, body, userId) {
     try { await attachPdf(id); }
     catch (e) { console.error('PDF generation failed', e); }
   }
+    processOutbox().catch((e) => console.error('Outbox error', e)); // send queued emails now, not in 30s
 }

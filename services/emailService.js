@@ -21,6 +21,7 @@ export async function processOutbox() {
         }
         const res = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
+          signal: AbortSignal.timeout(15000),
           headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
           body: JSON.stringify(body),
         });

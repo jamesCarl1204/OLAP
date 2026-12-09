@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { useStaff } from '../../pages/Staff/data/store.js';
+import staffBg from '../../assets/serviceBackground.png';
 import styles from './StaffLayout.module.css';
 
 const NAV = [
-  { to: '/staff', label: 'Dashboard', icon: 'fa-solid fa-chart-pie', end: true },
+  { to: '/staff', label: 'Dashboard', icon: 'fa-solid fa-house', end: true },
   { to: '/staff/requests', label: 'Requests', icon: 'fa-solid fa-inbox' },
-  { to: '/staff/payments', label: 'Payments', icon: 'fa-solid fa-money-check-dollar' },
-  { to: '/staff/certificates', label: 'Certificates', icon: 'fa-solid fa-stamp' },
   { to: '/staff/baptisms', label: 'Baptisms', icon: 'fa-solid fa-water' },
   { to: '/staff/masses', label: 'Mass Intentions', icon: 'fa-solid fa-hands-praying' },
   { to: '/staff/marriages', label: 'Marriage Bookings', icon: 'fa-solid fa-ring' },
+  { to: '/staff/payments', label: 'Payments', icon: 'fa-solid fa-money-check-dollar' },
+  { to: '/staff/certificates', label: 'Certificates', icon: 'fa-solid fa-stamp' },
   { to: '/staff/records', label: 'Records', icon: 'fa-solid fa-book-bible' },
+  { to: '/staff/reports', label: 'Reports', icon: 'fa-solid fa-chart-column' },
   { to: '/staff/emails', label: 'Email Outbox', icon: 'fa-solid fa-envelope' },
 ];
 
@@ -37,7 +39,7 @@ export default function StaffLayout() {
   };
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} style={{ '--staff-bg': `url("${staffBg}")` }}>
       <aside className={`${styles.side} ${open ? styles.open : ''}`}>
         <Link to="/staff" className={styles.brand} onClick={close}>
           <span className={styles.logo}><i className="fa-solid fa-church" /></span>

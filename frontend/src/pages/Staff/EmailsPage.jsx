@@ -9,9 +9,9 @@ const TONE = { queued: 'warn', sent: 'ok', failed: 'bad' };
 const linkFor = (e) => {
   if (e.kind === 'baptism') return '/staff/baptisms';
   if (e.kind === 'mass') return '/staff/masses';
+  if (e.kind === 'marriage') return '/staff/marriages';
   return `/staff/requests/${e.request_id}`;
 };
-
 export default function EmailsPage() {
   const { emails } = useStaff();
   return (

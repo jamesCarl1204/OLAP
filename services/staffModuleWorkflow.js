@@ -3,6 +3,7 @@ import { markPaymentVerified, markPaymentRejected } from '../models/certificateM
 import { HttpError } from './certificateWorkflow.js';
 import { text, validDate, localToday } from '../utils/validate.js';
 import { ymd } from '../utils/format.js';
+import { processOutbox } from './emailService.js';
 
 const bad = (m, s = 400) => new HttpError(s, m);
 const need = (ok, m) => { if (!ok) throw bad(m, 409); };
@@ -215,4 +216,5 @@ export async function runModuleAction(kind, id, name, body, userId) {
   } finally {
     c.release();
   }
+    processOutbox().catch((e) => console.error('Outbox error', e));
 }
