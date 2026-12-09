@@ -86,3 +86,25 @@ export async function retryEmail(id) {
     "UPDATE email_outbox SET status = 'queued', attempts = 0, last_error = NULL WHERE id = ? AND status = 'failed'", [id]);
   return r.affectedRows > 0;
 }
+
+// Copies a completed baptism registration into the registry so certificate requests can find it.
+export async function addBaptismToRegistry(c, id) {
+  const [[b]] = await c.query('SELECT * FROM baptism_registrations WHERE id = ?', [id]);
+  if (!b) return;
+  const [sp] = await c.query('SELECT full_name FROM baptism_sponsors WHERE baptism_id = ? ORDER BY position', [id]);
+  const fullName = [b.child_given, b.child_middle, b.child_surname].filter(Boolean).join(' ');
+  const eventDate = b.confirmed_date || b.requested_date;
+
+  const [[dupe]] = await c.query(
+    "SELECT id FROM registry_records WHERE record_type = 'baptism' AND full_name = ? AND event_date = ? LIMIT 1",
+    [fullName, eventDate]);
+  if (dupe) return;
+
+  await c.query(
+    `INSERT INTO registry_records
+      (record_type, full_name, father_name, mother_name, birth_date, birth_place, event_date,
+       officiant, sponsors, book_no, page_no, line_no)
+     VALUES ('baptism',?,?,?,?,?,?,?,?,?,?,?)`,
+    [fullName, b.father_name, b.mother_name, b.child_birth_date, b.child_birth_place, eventDate,
+     b.baptized_by, sp.map((s) => s.full_name).join('; '), b.book_no, b.page_no, b.line_no]);
+}

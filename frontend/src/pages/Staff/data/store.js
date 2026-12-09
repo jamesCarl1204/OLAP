@@ -1,9 +1,7 @@
-// Staff data store — connected to the backend API for certificate requests, baptism registrations, and Mass Intentions.
-// Staff actions for baptism and Mass stay stub until their endpoints are built.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CERT_LABELS, peso } from './mock.js';
 import { BAPTISM_TYPES, MASS_TYPES } from '../../../data/certificates.js';
-
+import { notify, askText } from './dialog.js';
 export const TYPE_KEY = { baptismal: 'baptism', confirmation: 'confirmation', marriage: 'marriage', no_record_baptism: 'baptism', no_record_confirmation: 'confirmation' };
 
 // ---- reactive state ----
@@ -165,16 +163,17 @@ async function act(id, action, body = {}) {
     });
     if (res.status === 401) { window.location.assign('/login'); return false; }
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) window.alert(data.message || 'Action failed.');
+    if (!res.ok) notify(data.message || 'Action failed.', 'Action failed');
     await refreshStaff();
     return res.ok;
   } catch {
-    window.alert('Cannot reach the server. Nothing was changed.');
+    notify('Cannot reach the server. Nothing was changed.', 'Connection error');
     return false;
   }
 }
 
-const ask = (msg) => { const v = window.prompt(msg); return v && v.trim() ? v.trim() : null; };
+// Returns the trimmed text, or null if cancelled / empty.
+const ask = (msg, title) => askText(msg, { title }).then((v) => (v && v.trim() ? v.trim() : null));
 
 async function actM(path, id, action, body, refresh) {
   try {
@@ -184,24 +183,30 @@ async function actM(path, id, action, body, refresh) {
     });
     if (res.status === 401) { window.location.assign('/login'); return false; }
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) window.alert(data.message || 'Action failed.');
+    if (!res.ok) notify(data.message || 'Action failed.', 'Action failed');
     await refresh();
     await refreshStaff();
     return res.ok;
   } catch {
-    window.alert('Cannot reach the server. Nothing was changed.');
+    notify('Cannot reach the server. Nothing was changed.', 'Connection error');
     return false;
   }
 }
 const sched = (s) => ({ date: s.date, time: s.time });
-const reasoned = (msg, fn) => (id, reason) => { const r = reason ?? ask(msg); return r && fn(id, r); };
+const reasoned = (msg, fn) => async (id, reason) => { const r = reason ?? await ask(msg); return r && fn(id, r); };
 
 export const actions = {
   // certificate requests
   start: (id) => act(id, 'start'),
   resume: (id) => act(id, 'resume'),
-  hold: (id, reason) => { const r = reason ?? ask('Reason for putting this request on hold (emailed to the requester):'); return r && act(id, 'hold', { reason: r }); },
-  reject: (id) => { const r = ask('Reason for rejecting this request (emailed to the requester):'); return r && act(id, 'reject', { reason: r }); },
+  hold: async (id, reason) => {
+    const r = reason ?? await ask('Reason for putting this request on hold (emailed to the requester):', 'Put on hold');
+    return r && act(id, 'hold', { reason: r });
+  },
+  reject: async (id) => {
+    const r = await ask('Reason for rejecting this request (emailed to the requester):', 'Reject request');
+    return r && act(id, 'reject', { reason: r });
+  },
   verifyPayment: (id) => act(id, 'verify-payment'),
   rejectPayment: (id, reason) => act(id, 'reject-payment', { reason }),
   confirmRecord: (id, m) => act(id, 'confirm-record', { registry_record_id: m.id }),
@@ -209,7 +214,10 @@ export const actions = {
   confirmNoRecord: (id) => act(id, 'confirm-no-record'),
   generate: (id, signedBy) => act(id, 'generate', { signed_by: signedBy }),
   sendEmail: (id, kind, mail) => act(id, kind === 'certificate' ? 'send-email' : 'notify-pickup', { subject: mail.subject, body: mail.body }),
-  release: (id) => { const n = ask('Name of the person who claimed the certificate (valid ID checked):'); return n && act(id, 'release', { claimed_by: n }); },
+  release: async (id) => {
+    const n = await ask('Name of the person who claimed the certificate (valid ID checked):', 'Release certificate');
+    return n && act(id, 'release', { claimed_by: n });
+  },
 
   // baptism
   verifyBaptismPayment: (id) => actM('baptisms', id, 'verify-payment', {}, refreshBaptisms),
@@ -232,14 +240,18 @@ export const actions = {
   rejectMarriagePayment: reasoned('Reason for rejecting the payment (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject-payment', { reason }, refreshMarriages)),
   approveMarriage: (id, s) => actM('marriages', id, 'approve', sched(s), refreshMarriages),
   rejectMarriage: reasoned('Reason for rejecting this booking (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject', { reason }, refreshMarriages)),
-  holdMarriage: (id) => actM('marriages', id, 'hold', { reason: ask('Reason for putting on hold (leave blank for no email):') || '' }, refreshMarriages),
+  holdMarriage: async (id) => {
+    const r = await askText('Reason for putting on hold (leave blank for no email):', { title: 'Put on hold', required: false });
+    if (r === null) return false; // cancelled
+    return actM('marriages', id, 'hold', { reason: r.trim() }, refreshMarriages);
+  },
   resumeMarriage: (id) => actM('marriages', id, 'resume', {}, refreshMarriages),
   completeMarriage: (id) => actM('marriages', id, 'complete', {}, refreshMarriages),
 
   // email
   retryEmail: async (id) => {
     const res = await fetch(`/api/staff/emails/${id}/retry`, { method: 'POST', credentials: 'include' });
-    if (!res.ok) window.alert((await res.json().catch(() => ({}))).message || 'Retry failed.');
+    if (!res.ok) notify((await res.json().catch(() => ({}))).message || 'Retry failed.', 'Retry failed');
     await refreshStaff();
   },
 };

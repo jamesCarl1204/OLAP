@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link } from 'react-router-dom';
 import { useStaff } from '../../pages/Staff/data/store.js';
 import staffBg from '../../assets/serviceBackground.png';
 import styles from './StaffLayout.module.css';
+import DialogHost from '../../pages/Staff/components/DialogHost.jsx'
 
 const NAV = [
   { to: '/staff', label: 'Dashboard', icon: 'fa-solid fa-house', end: true },
@@ -78,6 +79,7 @@ export default function StaffLayout() {
         </header>
         <div className={styles.content}><Outlet /></div>
       </div>
+      <DialogHost />
     </div>
   );
 }

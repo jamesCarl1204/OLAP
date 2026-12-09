@@ -161,6 +161,7 @@ const BAPTISM = {
     const s = text(b.stipend, 20);
     if (s) { if (Number.isNaN(Number(s))) throw bad('The stipend must be a number.'); info.stipend = Number(s); }
     await M.saveBaptismStaff(c, r.id, info);
+    await M.addBaptismToRegistry(c, r.id);
     await move(c, kind, r, 'completed', u, `Completed. Book ${info.book_no} / Page ${info.page_no} / Line ${info.line_no}.`);
   },
 };

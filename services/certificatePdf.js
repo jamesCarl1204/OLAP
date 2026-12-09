@@ -108,7 +108,13 @@ export async function buildBaptismPdf(snapshot, issued) {
   return { storage_key: key };
 }
 
-const BUILDERS = { baptismal: buildBaptismPdf /* confirmation, no_record_* next */ };
+
+const BUILDERS = {
+  baptismal: buildBaptismPdf,
+  confirmation: buildConfirmationPdf,
+  no_record_baptism: buildNoRecordPdf,
+  no_record_confirmation: buildNoRecordPdf,
+};
 
 export async function attachPdf(requestId) {
   const [[i]] = await pool.query(

@@ -77,7 +77,7 @@ function QrMock({ seed }) {
 export function printCertificate(node) {
   if (!node) return;
   const w = window.open('', '_blank', 'width=900,height=1100');
-  if (!w) return alert('Please allow pop-ups to print the certificate.');
+  if (!w) return notify('Please allow pop-ups to print the certificate.', 'Pop-up blocked');
   w.document.write(`<!doctype html><html><head><title>Certificate</title>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
     <style>body{margin:0;padding:24px}@page{margin:12mm}</style></head><body>${node.outerHTML}</body></html>`);
