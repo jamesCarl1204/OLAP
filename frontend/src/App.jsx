@@ -13,6 +13,7 @@ import RequestDetailPage from './pages/Staff/RequestDetailPage.jsx';
 import PaymentsPage from './pages/Staff/PaymentsPage.jsx';
 import CertificatesPage from './pages/Staff/CertificatesPage.jsx';
 import RecordsPage from './pages/Staff/RecordsPage.jsx';
+import ReportsPage from './pages/Staff/ReportsPage.jsx';   // 
 import EmailsPage from './pages/Staff/EmailsPage.jsx';
 import NoRecordRequestPage from './pages/Request/NoRecordRequestPage.jsx';
 import BaptismRegistrationPage from './pages/Request/BaptismRegistrationPage.jsx';
