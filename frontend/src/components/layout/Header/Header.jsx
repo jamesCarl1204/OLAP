@@ -9,60 +9,68 @@ export default function Header() {
   const close = () => setOpen(false);
 
   const isHome = pathname === '/' && (!hash || hash === '#home');
+  const isAbout = pathname === '/' && hash === '#about';
+  const isServices = pathname === '/' && (hash === '#services' || hash.startsWith('#service-'));
   const isContact = pathname === '/' && hash === '#contact';
 
   return (
-    <header className={`${styles.header} ${pathname === '/' ? styles.overlay : ''}`}>
-      <div className={styles.bar}>
-        <Link to="/#home" className={styles.brand}>
-          <span className={styles.logo}><span><i className="fa-solid fa-church" /></span></span>
-          <span className={styles.brandText}>
-            <strong>OLAP</strong>
-            <small>Our Lady of the Airways Parish</small>
-          </span>
-        </Link>
-
-        <nav className={styles.nav}>
-          <Link to="/#home" className={isHome ? styles.active : ''}>
-            <i className="fa-solid fa-house" /> Home
+    <header className={styles.header}>
+<div className={styles.wrap}>
+          <div className={styles.bar}>
+          <Link to="/#home" className={styles.brand}>
+            <span className={styles.logo}><i className="fa-solid fa-church" /></span>
+            <span className={styles.brandText}>
+              <strong>OLAP</strong>
+              <small>Our Lady of the Airways Parish</small>
+            </span>
           </Link>
-          <div className={styles.dropdown}>
-            <button type="button" className={styles.dropBtn}>
-              Services <i className="fa-solid fa-chevron-down" />
-            </button>
-            <div className={styles.menu}>
-              <div className={styles.menuTitle}>Parish Services</div>
-              {SERVICES.map((s) => (
-                <Link key={s.id} to={s.to}>
-                  <i className={s.icon} /> {s.navLabel}
-                </Link>
-              ))}
+
+          <nav className={styles.nav}>
+            <Link to="/#home" className={isHome ? styles.active : ''}>Home</Link>
+            <Link to="/#about" className={isAbout ? styles.active : ''}>About</Link>
+            <div className={styles.dropdown}>
+              <button type="button" className={`${styles.dropBtn} ${isServices ? styles.active : ''}`}>
+                Services <i className="fa-solid fa-chevron-down" />
+              </button>
+              <div className={styles.menu}>
+                <div className={styles.menuTitle}>Parish Services</div>
+                {SERVICES.map((s) => (
+                  <Link key={s.id} to={`/#service-${s.id}`}>
+                    <i className={s.icon} /> {s.navLabel}
+                  </Link>
+                ))}
+              </div>
             </div>
+            <Link to="/#contact" className={isContact ? styles.active : ''}>Contact</Link>
+          </nav>
+
+          <div className={styles.actions}>
+            <Link to="/login" className={styles.loginBtn}>
+              <i className="fa-regular fa-user" /> Log In
+            </Link>
+            <Link to="/request" className={styles.portalBtn}>
+              <i className="fa-regular fa-calendar-check" /> Book Now
+            </Link>
           </div>
-          <Link to="/#contact" className={isContact ? styles.active : ''}>Contact</Link>
-        </nav>
 
-        <div className={styles.actions}>
-          <Link to="/request" className={styles.portalBtn}>
-            <i className="fa-regular fa-calendar-check" /> Book Now
-          </Link>
+          <button type="button" className={styles.burger} onClick={() => setOpen(!open)} aria-label="Menu">
+            <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-bars'}`} />
+          </button>
         </div>
 
-        <button type="button" className={styles.burger} onClick={() => setOpen(!open)} aria-label="Menu">
-          <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-bars'}`} />
-        </button>
+        {open && (
+          <div className={styles.mobile}>
+            <Link to="/#home" onClick={close}>Home</Link>
+            <Link to="/#about" onClick={close}>About</Link>
+            <Link to="/#services" onClick={close}>Services</Link>
+            <Link to="/#contact" onClick={close}>Contact</Link>
+            <Link to="/login" onClick={close}>Log In</Link>
+            <Link to="/request" onClick={close} className={styles.mobilePortal}>
+              <i className="fa-regular fa-calendar-check" /> Book Now
+            </Link>
+          </div>
+        )}
       </div>
-
-      {open && (
-        <div className={styles.mobile}>
-          <Link to="/#home" onClick={close}>Home</Link>
-          <Link to="/request" onClick={close}>Services</Link>
-          <Link to="/#contact" onClick={close}>Contact</Link>
-          <Link to="/request" onClick={close} className={styles.mobilePortal}>
-            <i className="fa-regular fa-calendar-check" /> Book Now
-          </Link>
-        </div>
-      )}
     </header>
   );
 }
