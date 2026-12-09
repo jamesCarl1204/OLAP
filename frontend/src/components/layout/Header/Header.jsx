@@ -9,13 +9,11 @@ export default function Header() {
   const close = () => setOpen(false);
 
   const isHome = pathname === '/' && (!hash || hash === '#home');
-  const isAbout = pathname === '/' && hash === '#about';
-  const isServices = pathname === '/' && (hash === '#services' || hash.startsWith('#service-'));
   const isContact = pathname === '/' && hash === '#contact';
 
   return (
-    <header className={styles.header}>
-      <div className={`container ${styles.bar}`}>
+    <header className={`${styles.header} ${pathname === '/' ? styles.overlay : ''}`}>
+      <div className={styles.bar}>
         <Link to="/#home" className={styles.brand}>
           <span className={styles.logo}><span><i className="fa-solid fa-church" /></span></span>
           <span className={styles.brandText}>
@@ -25,16 +23,17 @@ export default function Header() {
         </Link>
 
         <nav className={styles.nav}>
-          <Link to="/#home" className={isHome ? styles.active : ''}>Home</Link>
-          <Link to="/#about" className={isAbout ? styles.active : ''}>About</Link>
+          <Link to="/#home" className={isHome ? styles.active : ''}>
+            <i className="fa-solid fa-house" /> Home
+          </Link>
           <div className={styles.dropdown}>
-            <button type="button" className={`${styles.dropBtn} ${isServices ? styles.active : ''}`}>
+            <button type="button" className={styles.dropBtn}>
               Services <i className="fa-solid fa-chevron-down" />
             </button>
             <div className={styles.menu}>
               <div className={styles.menuTitle}>Parish Services</div>
               {SERVICES.map((s) => (
-                <Link key={s.id} to={`/#service-${s.id}`}>
+                <Link key={s.id} to={s.to}>
                   <i className={s.icon} /> {s.navLabel}
                 </Link>
               ))}
@@ -57,8 +56,7 @@ export default function Header() {
       {open && (
         <div className={styles.mobile}>
           <Link to="/#home" onClick={close}>Home</Link>
-          <Link to="/#about" onClick={close}>About</Link>
-          <Link to="/#services" onClick={close}>Services</Link>
+          <Link to="/request" onClick={close}>Services</Link>
           <Link to="/#contact" onClick={close}>Contact</Link>
           <Link to="/request" onClick={close} className={styles.mobilePortal}>
             <i className="fa-regular fa-calendar-check" /> Book Now

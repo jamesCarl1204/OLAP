@@ -2,17 +2,26 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(250, 248, 245, 0.88);
-  backdrop-filter: blur(16px);
+  padding: 0.75rem 1rem 0;
   color: var(--navy-900);
-  border-bottom: 1px solid rgba(197, 164, 103, 0.22);
-  box-shadow: 0 4px 24px -6px rgba(22, 38, 62, 0.06);
+}
+/* home only: hero slides under the floating header */
+.overlay {
+  margin-bottom: calc(-1 * var(--header-h));
 }
 .bar {
+  max-width: 96rem;
+  margin: 0 auto;
+  height: calc(var(--header-h) - 0.75rem);
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--header-h);
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px -12px rgba(22, 38, 62, 0.18);
 }
 .brand {
   display: flex;
@@ -20,11 +29,11 @@
   gap: 0.875rem;
 }
 .logo {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.2rem;
+  height: 3.2rem;
   border-radius: 50%;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(212, 188, 139, 0.65), rgba(176, 141, 79, 0.35));
+  border: 2px solid var(--gold-500);
   display: flex;
   transition: transform var(--ease);
 }
@@ -34,12 +43,12 @@
 .logo > span {
   flex: 1;
   border-radius: 50%;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--gold-600);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
 }
 .brandText {
   display: flex;
@@ -48,35 +57,34 @@
 }
 .brandText strong {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.9rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--navy-900);
 }
 .brandText small {
   display: none;
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--navy-600);
+  margin-top: 3px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--navy-700);
 }
 .nav {
   display: none;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
 }
 .nav > a,
 .dropBtn {
-  padding: 0.5rem 1.05rem;
+  padding: 0.6rem 1.3rem;
   border-radius: 9999px;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  color: var(--navy-700);
+  color: var(--navy-800);
   transition: all 300ms ease;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 .nav > a:hover,
 .dropBtn:hover {
@@ -86,16 +94,13 @@
 .nav > a.active,
 .dropBtn.active {
   color: #fff;
-  background: var(--navy-900);
-  box-shadow: 0 6px 16px -4px rgba(22, 38, 62, 0.25);
+  background: var(--navy-800);
+  box-shadow: 0 8px 18px -6px rgba(22, 38, 62, 0.4);
 }
 .dropBtn i {
   font-size: 10px;
-  color: var(--gold-600);
+  color: var(--navy-800);
   transition: transform 0.3s;
-}
-.dropBtn.active i {
-  color: var(--gold-300);
 }
 .dropdown {
   position: relative;
@@ -160,23 +165,23 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.65rem 1.4rem;
-  font-size: 0.875rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #c9a663 0%, #a98340 100%);
-  border: 1px solid rgba(176, 141, 79, 0.4);
+  background: var(--navy-800);
+  border: 1px solid var(--navy-800);
   border-radius: 9999px;
-  box-shadow: 0 8px 20px -6px rgba(176, 141, 79, 0.5);
+  box-shadow: 0 8px 20px -6px rgba(22, 38, 62, 0.45);
   transition: all 300ms ease;
 }
 .portalBtn i {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.95);
+  color: #fff;
+  font-size: 0.9rem;
 }
 .portalBtn:hover {
+  background: var(--navy-950);
   transform: translateY(-1px);
-  box-shadow: 0 12px 24px -6px rgba(176, 141, 79, 0.6);
 }
 .burger {
   padding: 0.6rem;
@@ -188,12 +193,16 @@
   background: var(--ivory-100);
 }
 .mobile {
+  max-width: 96rem;
+  margin: 0.5rem auto 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem 1.75rem;
-  background: var(--ivory-50);
-  border-bottom: 1px solid var(--ivory-200);
+  padding: 0.75rem 1rem 1.25rem;
+  background: rgba(250, 248, 245, 0.97);
+  border: 1px solid var(--ivory-200);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-hover);
 }
 .mobile > a:not(.mobilePortal) {
   padding: 0.6rem 0.75rem;
@@ -214,13 +223,8 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #c9a663 0%, #a98340 100%);
+  background: var(--navy-800);
   border-radius: 9999px;
-}
-@media (min-width: 640px) {
-  .brandText strong {
-    font-size: 1.55rem;
-  }
 }
 @media (min-width: 768px) {
   .nav, .actions {

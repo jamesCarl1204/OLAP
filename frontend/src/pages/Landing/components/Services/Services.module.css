@@ -43,3 +43,17 @@
   .section { min-height: auto; padding: 2.5rem 1.1rem 3rem; }
 }
 @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+.head h2 {
+  margin-top: 0.25rem;
+  color: var(--navy-900);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.1rem, 3.4vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}

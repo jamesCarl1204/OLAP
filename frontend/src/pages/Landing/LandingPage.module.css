@@ -1,23 +1,61 @@
 .showcase {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   overflow: hidden;
-  background: #f7f5f1;
+  background: var(--ivory-50);
 }
 .showcase > section {
   position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: calc(100svh - var(--header-h, 4.5rem));
-  background-image:
-    linear-gradient(100deg, rgba(250, 248, 245, 0.48), rgba(250, 248, 245, 0.3)),
-    var(--parish-background);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }
+.showcase > section:first-child {
+  min-height: 100svh;
+}
+
+/* photo: sharp, altar pushed to the right */
+.showcase > section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--parish-background) 75% center / cover no-repeat;
+  filter: brightness(1.08) saturate(0.95) contrast(0.95);
+}
+
+/* white fade: strong on the left, gone by ~70%, plus soft top and bottom */
+.showcase > section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.55), transparent 18%),
+    linear-gradient(to top, rgba(255, 255, 255, 0.6), transparent 30%),
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.88) 25%,
+      rgba(255, 255, 255, 0.45) 48%,
+      rgba(255, 255, 255, 0.08) 70%,
+      transparent 100%);
+}
+
+.showcase > section:not(:first-child)::before,
+.showcase > section:not(:first-child)::after {
+  content: none;
+}
+
+.showcase > section:not(:first-child) {
+  background: #fff;
+}
+
 @media (max-width: 640px) {
   .showcase > section { min-height: auto; }
+  .showcase > section::before { background-position: 70% center; }
+  /* on phones the text covers the whole width, so wash from the top instead */
+  .showcase > section:first-child::after {
+    background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.65));
+  }
 }
+
