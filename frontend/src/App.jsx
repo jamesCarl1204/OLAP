@@ -22,7 +22,7 @@ import MassIntentionsPage from './pages/Staff/MassIntentionsPage.jsx';
 import MarriageBookingsPage from './pages/Staff/MarriageBookingsPage.jsx';
 import ProtectedRoute from './pages/Login/ProtectedRoute.jsx';
 import MarriageBookingPage from './pages/Request/MarriageBookingPage.jsx';
-            <Route path="reports" element={<ReportsPage />} />
+
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
