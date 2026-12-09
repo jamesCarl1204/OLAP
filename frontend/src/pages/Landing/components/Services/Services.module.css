@@ -5,55 +5,69 @@
   min-height: calc(100svh - var(--header-h, 4.5rem));
   display: flex;
   align-items: flex-start;
-  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.1rem, 2.5vw, 2.5rem);
+  /* bottom padding = room for the wave, same as the Hero */
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.1rem, 2.5vw, 2.5rem) clamp(5rem, 9vw, 9rem);
 }
-.content { width: 100%; max-width: 76rem; margin: 0 auto; }
-.head { margin-bottom: clamp(1.2rem, 2vw, 1.7rem); }
+.wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(60px, 9vw, 150px);
+  pointer-events: none;
+}
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.head {
+  margin-bottom: clamp(1.4rem, 2.4vw, 2.2rem);
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.7rem;
   color: var(--gold-700);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
-.eyebrow::before { content: ''; width: 1.2rem; height: 1.5px; background: var(--gold-500); }
+.eyebrow::before {
+  content: '';
+  width: 1.6rem;
+  height: 1.5px;
+  background: var(--gold-500);
+}
 .head h2 {
-  margin-top: 0.25rem;
+  margin: 0.35rem 0 0;
   color: var(--navy-900);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.8rem, 2.6vw, 2.65rem);
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 .subtitle {
-  margin-top: 0.35rem;
+  margin-top: 0.6rem;
   color: var(--navy-800);
-  font-size: clamp(0.75rem, 0.9vw, 0.85rem);
-  line-height: 1.45;
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.65rem, 1vw, 0.85rem);
+  gap: clamp(0.8rem, 1.4vw, 1.25rem);
 }
 @media (max-width: 900px) {
-  .section { min-height: auto; padding: 2.5rem 1.1rem 3rem; }
+  .section {
+    min-height: auto;
+    padding: 2.5rem 1.1rem clamp(5rem, 9vw, 9rem);
+  }
 }
-@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
-.head h2 {
-  margin-top: 0.25rem;
-  color: var(--navy-900);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.1rem, 3.4vw, 3.2rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 1.25rem;
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
 }

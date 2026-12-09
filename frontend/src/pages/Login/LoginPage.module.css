@@ -1,13 +1,44 @@
+
 .page {
-  min-height: calc(100vh - var(--header-h));
+  position: relative;
+  overflow: hidden;
+  margin-top: calc(var(--header-h) * -1);
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem 1rem;
-  background: linear-gradient(125deg, var(--navy-950), var(--navy-800) 60%, var(--navy-700));
+  /* top = floating header, bottom = a little room for the wave */
+  padding: calc(var(--header-h) + 0.5rem) 1rem 2rem;
+  background-color: #eef2f8;
+  background-image: var(--login-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .wrap {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 28rem;
+  display: flex;
+  justify-content: center;
 }
+
+@media (max-width: 640px) {
+  .page {
+    align-items: flex-start;
+    padding-bottom: 8rem;
+  }
+}
+
+.wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(170px, 42%, 520px);
+  pointer-events: none;
+  z-index: 0;
+}
+
