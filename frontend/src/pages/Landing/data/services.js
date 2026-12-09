@@ -1,3 +1,6 @@
+import baptimsImg from '../../../assets/baptimsReg.jpg';
+import confirmationImg from '../../../assets/confirmation.jpg';
+
 export const SERVICES = [
   {
     id: 'baptism',
@@ -6,6 +9,8 @@ export const SERVICES = [
     desc: 'Request a Baptismal Certificate.',
     badge: 'Certificate Request',
     icon: 'fa-solid fa-droplet',
+    img: 'https://placehold.co/800x400/16263E/C5A467?text=Baptismal+Certificate',
+    cta: 'Request Document',
     to: '/request/baptismal',
   },
   {
@@ -15,6 +20,8 @@ export const SERVICES = [
     desc: 'Schedule your wedding at OLAP.',
     badge: 'Marriage Booking',
     icon: 'fa-solid fa-cross',
+    img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+    cta: 'Book a Wedding',
     to: '/register/marriage',
   },
   {
@@ -24,6 +31,8 @@ export const SERVICES = [
     desc: 'Request a Confirmation Certificate.',
     badge: 'Certificate Request',
     icon: 'fa-solid fa-shield-halved',
+    img: confirmationImg,
+    cta: 'Request Certificate',
     to: '/request/confirmation',
   },
   {
@@ -33,6 +42,8 @@ export const SERVICES = [
     desc: 'Request a Certificate of No Record.',
     badge: 'Church Records',
     icon: 'fa-solid fa-file-lines',
+    img: 'https://placehold.co/800x400/16263E/C5A467?text=No+Record',
+    cta: 'Request Certificate',
     to: '/request',
   },
   {
@@ -42,6 +53,8 @@ export const SERVICES = [
     desc: 'Register a child for Baptism.',
     badge: 'Parish Service',
     icon: 'fa-solid fa-water',
+    img: baptimsImg,
+    cta: 'Register for Baptism',
     to: '/register/baptism',
   },
   {
@@ -51,6 +64,8 @@ export const SERVICES = [
     desc: 'Request a Mass Intention.',
     badge: 'Parish Service',
     icon: 'fa-solid fa-hands-praying',
+    img: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80',
+    cta: 'Request Mass Intention',
     to: '/register/mass-intention',
   },
 ];
