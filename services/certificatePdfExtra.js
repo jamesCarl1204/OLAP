@@ -1,11 +1,7 @@
 import PDFDocument from 'pdfkit';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { putBuffer } from './fileStorage.js';
+import { drawLogo, drawSignatureBlock, qrBuffer } from './pdfAssets.js';
 
-const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
-const asset = (f) => { const p = path.join(ASSETS, f); return fs.existsSync(p) ? p : null; };
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const title = (s) => String(s ?? '').toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 const dayOf = (d) => {
@@ -30,8 +26,7 @@ async function make(key, draw) {
 }
 
 function header(doc, W, heading) {
-  const logo = asset('parish-logo.png');
-  if (logo) doc.image(logo, L - 10, 40, { height: 72 });
+  drawLogo(doc, L);
   doc.font('Helvetica-Bold').fontSize(26).text('Our Lady of the Airways Parish', L, 52, { width: W, align: 'center' });
   doc.font('Helvetica').fontSize(9.5).text(
     'Chapel Rd. cor. Ninoy Aquino Avenue, Pasay City\nEmail: airways_parish@yahoo.com\nTelephone: (02) 8851-4371\nMobile Nos. 0956-3647788/0919-4639797',
@@ -52,22 +47,15 @@ function para(doc, W, parts, align = 'justify') {
   doc.moveDown(1);
 }
 
-function signature(doc, W, issued) {
-  const sy = Math.max(doc.y + 30, 640);
-  const sig = asset('signature.png');
-  if (sig) doc.image(sig, 330, sy - 40, { width: 170 });
-  doc.font('Times-Bold').fontSize(13).text(String(issued.signed_by || '').replace(/^REV\.\s*/i, 'Rev. '), 300, sy + 10, { width: W - 188, align: 'center' });
-  doc.font('Times-Roman').fontSize(12).text('Parish Priest', 300, doc.y, { width: W - 188, align: 'center' });
-}
-
 const keyOf = (issued, q) => `certificates/${issued.certificate_no || q.reference_no}.pdf`;
 
-export function buildConfirmationPdf(snapshot, issued) {
+export async function buildConfirmationPdf(snapshot, issued) {
   const q = snapshot.request;
   const r = snapshot.record ?? {};
   const father = r.father_name || q.father_name;
   const mother = r.mother_name || q.mother_name;
   const eventDate = r.event_date || q.event_date;
+  const qr = await qrBuffer(issued.verify_token);
   return make(keyOf(issued, q), (doc, W) => {
     header(doc, W, 'CERTIFICATE OF CONFIRMATION');
     para(doc, W, [
@@ -80,11 +68,11 @@ export function buildConfirmationPdf(snapshot, issued) {
       [', Page '], [`${r.page_no || '—'}`, true], [', Line '], [`${r.line_no || '—'}`, true], ['.'],
     ]);
     para(doc, W, [[`Issued on ${longDate(issued.issued_at)} for the purpose of: `], [String(q.purpose || '').toUpperCase(), true]], 'center');
-    signature(doc, W, issued);
+    drawSignatureBlock(doc, W, L, issued, qr);
   });
 }
 
-export function buildNoRecordPdf(snapshot, issued) {
+export async function buildNoRecordPdf(snapshot, issued) {
   const q = snapshot.request;
   const baptism = q.certificate_type === 'no_record_baptism';
   const record = baptism ? 'BAPTISMAL' : 'CONFIRMATION';
@@ -92,6 +80,7 @@ export function buildNoRecordPdf(snapshot, issued) {
   const sacrament = baptism ? 'BAPTISM' : 'CONFIRMATION';
   const name = (q.subject_name || '').toUpperCase();
   const church = `${title(q.destination_church)}${q.destination_city ? `, ${title(q.destination_city)}` : ''}`;
+  const qr = await qrBuffer(issued.verify_token);
   return make(keyOf(issued, q), (doc, W) => {
     header(doc, W, 'CERTIFICATE OF NO RECORD');
     para(doc, W, [['To Whom It May Concern:', true]], 'left');
@@ -106,6 +95,6 @@ export function buildNoRecordPdf(snapshot, issued) {
       [`In view of the foregoing, this office cannot issue the `], [`${sacrament} CERTIFICATE`, true], [' of '], [name, true],
       [' as partial requirement in '], [church, true], [' for '], [sacrament, true], ['. Given this '], [dayOf(issued.issued_at), true], ['.'],
     ]);
-    signature(doc, W, issued);
+    drawSignatureBlock(doc, W, L, issued, qr);
   });
 }

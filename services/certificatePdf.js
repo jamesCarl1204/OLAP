@@ -1,12 +1,8 @@
 import PDFDocument from 'pdfkit';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { pool } from '../config/db.js';
 import { putBuffer } from './fileStorage.js';
-
-const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
-const asset = (f) => { const p = path.join(ASSETS, f); return fs.existsSync(p) ? p : null; };
+import { drawLogo, drawSignatureBlock, qrBuffer } from './pdfAssets.js';
+import { buildConfirmationPdf, buildNoRecordPdf } from './certificatePdfExtra.js';
 
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const title = (s) => String(s ?? '').toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
@@ -22,14 +18,14 @@ export async function buildBaptismPdf(snapshot, issued) {
   const q = snapshot.request;
   const r = snapshot.record ?? {};
   const key = `certificates/${issued.certificate_no || q.reference_no}.pdf`;
+  const qr = await qrBuffer(issued.verify_token);
 
-  // In-memory ang PDF, tapos i-upload sa B2 sa dulo.
   const doc = new PDFDocument({ size: 'A4', margin: 56 });
   const chunks = [];
   doc.on('data', (c) => chunks.push(c));
   const finished = new Promise((res, rej) => { doc.on('end', res); doc.on('error', rej); });
 
-  const L = 56, W = doc.page.width - 112, V = 168; // left, content width, value column x
+  const L = 56, W = doc.page.width - 112, V = 168;
 
   const mid = (t, font = 'Times-Roman', size = 12) =>
     doc.font(font).fontSize(size).text(t, L, doc.y, { width: W, align: 'center' }).moveDown(0.5);
@@ -51,8 +47,7 @@ export async function buildBaptismPdf(snapshot, issued) {
   };
 
   // ---- header ----
-  const logo = asset('parish-logo.png');
-  if (logo) doc.image(logo, L - 10, 40, { height: 72 });
+  drawLogo(doc, L);
   doc.font('Helvetica-Bold').fontSize(26).text('Our Lady of the Airways Parish', L, 52, { width: W, align: 'center' });
   doc.font('Helvetica').fontSize(9.5).text(
     'Chapel Rd. cor. Ninoy Aquino Avenue, Pasay City\nEmail: airways_parish@yahoo.com\nTelephone: (02) 8851-4371\nMobile Nos. 0956-3647788/0919-4639797',
@@ -75,7 +70,6 @@ export async function buildBaptismPdf(snapshot, issued) {
   mid('ACCORDING TO THE RITE OF THE\nROMAN CATHOLIC CHURCH');
   row('By the Rev.', title(r.officiant) || '—');
 
-  // sponsors can be an array or a "A;B;C" string from the DB
   const list = Array.isArray(r.sponsors)
     ? r.sponsors
     : String(r.sponsors || '').split(';').map((s) => s.trim()).filter(Boolean);
@@ -95,19 +89,14 @@ export async function buildBaptismPdf(snapshot, issued) {
   doc.moveDown(0.5);
   mixed([['Purpose: '], [`FOR ${String(q.purpose || '').toUpperCase()}`, true]]);
 
-  // ---- signature ----
-  const sy = Math.max(doc.y + 30, 640);
-  const sig = asset('signature.png');
-  if (sig) doc.image(sig, 330, sy - 40, { width: 170 });
-  doc.font('Times-Bold').fontSize(13).text(String(issued.signed_by || '').replace(/^REV\.\s*/i, 'Rev. '), 300, sy + 10, { width: W - 244 + 56, align: 'center' });
-  doc.font('Times-Roman').fontSize(12).text('Parish Priest', 300, doc.y, { width: W - 244 + 56, align: 'center' });
+  // ---- signature + QR ----
+  drawSignatureBlock(doc, W, L, issued, qr);
 
   doc.end();
   await finished;
   await putBuffer(key, Buffer.concat(chunks), 'application/pdf');
   return { storage_key: key };
 }
-
 
 const BUILDERS = {
   baptismal: buildBaptismPdf,
