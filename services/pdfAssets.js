@@ -3,20 +3,30 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 
-const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const DIRS = [
+  path.join(ROOT, 'assets'),
+  path.join(ROOT, 'frontend', 'src', 'assets'),
+];
 
-// Tries each filename in order; warns in the server log if none exist.
 export function asset(...names) {
-  for (const n of names) {
-    const p = path.join(ASSETS, n);
-    if (fs.existsSync(p)) return p;
+  const seen = [];
+  for (const dir of DIRS) {
+    let files = [];
+    try { files = fs.readdirSync(dir); } catch { /* folder missing */ }
+    seen.push(`${dir}: [${files.join(', ') || 'folder not found'}]`);
+    for (const n of names) {
+      const hit = files.find((f) => f.toLowerCase() === n.toLowerCase());
+      if (hit) return path.join(dir, hit);
+    }
   }
-  console.warn(`[pdf] Missing asset (${names.join(' / ')}) in ${ASSETS}`);
+  console.warn(`[pdf] Missing asset (${names.join(' / ')}). Searched: ${seen.join(' | ')}`);
   return null;
 }
 
-export const logoPath = () => asset('parish-logo.png', 'parish-logo.jpg', 'birhen.jpg', 'birhen.png');
-export const signaturePath = () => asset('signature.png', 'signature.jpg');
+export const logoPath = () => asset('parish-logo.png', 'parish-logo.jpg', 'birhen.jpg', 'birhen.jpeg', 'birhen.png');
+export const signaturePath = () => asset('signature.png', 'signature.jpg', 'signature.jpeg');
 
 // Real QR code (PNG buffer) pointing to the verify page. Digital certificates only.
 export async function qrBuffer(token) {
