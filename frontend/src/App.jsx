@@ -25,7 +25,7 @@ import MassIntentionsPage from './pages/Staff/MassIntentionsPage.jsx';
 import MarriageBookingsPage from './pages/Staff/MarriageBookingsPage.jsx';
 import PriestDashboardPage from './pages/Priest/DashboardPage.jsx';
 import ApprovalsPage from './pages/Priest/ApprovalsPage.jsx';
-import PriestRequestsPage from './pages/Priest/RequestsPage.jsx';
+import PriestRequestsPage from './pages/Priest/RequestPage.jsx';
 import ProfilePage from './pages/Priest/ProfilePage.jsx';
 import ProtectedRoute from './pages/Login/ProtectedRoute.jsx';
 
