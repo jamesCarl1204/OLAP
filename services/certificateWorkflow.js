@@ -3,6 +3,7 @@ import * as M from '../models/certificateModel.js';
 import { nextReference, REF_CODES } from '../utils/reference.js';
 import { attachPdf } from './certificatePdf.js';
 import { processOutbox } from './emailService.js';
+import { isPriestApproved } from '../models/priestModel.js';
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -128,7 +129,7 @@ const ACTIONS = {
     need(r.status === 'ready', 'The certificate can only be generated when the request is ready.');
     need(['verified', 'paid_on_pickup'].includes(r.pay_status), 'The payment is not verified.');
     need(!(await M.findIssued(c, r.id)), 'The certificate was already generated.');
-
+    need(await isPriestApproved(c, 'certificate', r.id), "Waiting for the Parish Priest's approval."); 
     let signedBy = String(b.signed_by ?? '').trim().slice(0, 255);
     if (!signedBy) signedBy = await M.getSetting(c, 'parish_priest');
     if (!signedBy) throw bad('Enter who signs the certificate.');

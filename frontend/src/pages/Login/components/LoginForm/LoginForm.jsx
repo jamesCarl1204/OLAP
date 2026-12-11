@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './LoginForm.module.css';
+import { HOME_BY_ROLE } from '../../roles.js';
 
 function Field({ label, icon, ...props }) {
   return (
@@ -48,8 +49,7 @@ export default function LoginForm() {
         return;
       }
 
-      navigate('/staff', { replace: true });
-    } catch {
+navigate(HOME_BY_ROLE[data.user?.role] || '/staff', { replace: true });    } catch {
       setError('Cannot reach the server. Please try again.');
     } finally {
       setLoading(false);

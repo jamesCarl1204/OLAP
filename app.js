@@ -3,18 +3,18 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
+import priestRoutes from './routes/priestRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
 import { processOutbox } from './services/emailService.js';
-
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cookieParser());
 
-
 app.use('/api/auth', authRoutes);
 app.use('/api/staff', staffRoutes);
+app.use('/api/priest', priestRoutes);
 app.use('/api/requests', requestRoutes);
 
 app.use((err, _req, res, _next) => {
