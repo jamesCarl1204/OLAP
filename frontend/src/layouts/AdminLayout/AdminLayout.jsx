@@ -54,9 +54,7 @@ export default function AdminLayout() {
               {n.count && pending > 0 && <span className={styles.count}>{pending}</span>}
             </NavLink>
           ))}
-          <Link to="/staff" className={styles.link} style={{ marginTop: 'auto' }}><i className="fa-solid fa-inbox" /> Staff Portal</Link>
-          <Link to="/priest" className={styles.link}><i className="fa-solid fa-cross" /> Priest Portal</Link>
-        </nav>
+         </nav>
 
         <div className={styles.user}>
           <span className={styles.avatar}>{initials(auth?.user?.full_name)}</span>
