@@ -89,9 +89,8 @@ export default function App() {
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
-      </Routes>
-      {/* Admin only */}
-<Route element={<ProtectedRoute roles={['admin']} />}>
+         {/* Admin only */}
+        <Route element={<ProtectedRoute roles={['admin']} />}>
   <Route path="/admin" element={<AdminLayout />}>
     <Route index element={<AdminDashboardPage />} />
     <Route path="users" element={<AdminUsersPage />} />
@@ -102,6 +101,9 @@ export default function App() {
     <Route path="backup" element={<AdminBackupPage />} />
   </Route>
 </Route>
+      </Routes>
+     
+
     </>
   );
 }
