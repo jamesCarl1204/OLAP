@@ -28,6 +28,13 @@ import ApprovalsPage from './pages/Priest/ApprovalsPage.jsx';
 import PriestRequestsPage from './pages/Priest/RequestPage.jsx';
 import ProfilePage from './pages/Priest/ProfilePage.jsx';
 import ProtectedRoute from './pages/Login/ProtectedRoute.jsx';
+import AdminLayout from './layouts/AdminLayout/AdminLayout.jsx';
+import AdminDashboardPage from './pages/Admin/DashboardPage.jsx';
+import AdminUsersPage from './pages/Admin/UsersPage.jsx';
+import AdminRolesPage from './pages/Admin/RolesPage.jsx';
+import AdminSettingsPage from './pages/Admin/SettingsPage.jsx';
+import AdminLogsPage from './pages/Admin/LogsPage.jsx';
+import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -83,6 +90,18 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
+      {/* Admin only */}
+<Route element={<ProtectedRoute roles={['admin']} />}>
+  <Route path="/admin" element={<AdminLayout />}>
+    <Route index element={<AdminDashboardPage />} />
+    <Route path="users" element={<AdminUsersPage />} />
+    <Route path="roles" element={<AdminRolesPage />} />
+    <Route path="settings" element={<AdminSettingsPage />} />
+    <Route path="logs" element={<AdminLogsPage />} />
+    <Route path="reports" element={<ReportsPage />} />
+    <Route path="backup" element={<AdminBackupPage />} />
+  </Route>
+</Route>
     </>
   );
 }
