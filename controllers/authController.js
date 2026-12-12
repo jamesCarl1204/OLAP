@@ -1,5 +1,6 @@
 import * as auth from '../services/authService.js';
 import { findById } from '../models/staffModel.js';
+import { logActivity } from '../utils/activityLog.js';
 
 const COOKIE = 'olap_token';
 const cookieOpts = (remember) => ({
@@ -15,6 +16,12 @@ export async function login(req, res) {
 
   const result = await auth.login(String(email), String(password), remember);
   if (!result) return res.status(401).json({ message: 'Invalid email or password.' });
+
+  if (!result) {
+  await logActivity(null, 'login_failed', { details: `Failed login for ${String(email).slice(0, 100)}`, ip: req.ip });
+  return res.status(401).json({ message: 'Invalid email or password.' });
+}
+await logActivity(result.user.id, 'login', { ip: req.ip });
 
   res.cookie(COOKIE, result.token, cookieOpts(result.remember));
   res.json({ user: result.user });

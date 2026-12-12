@@ -1,14 +1,16 @@
 import jwt from 'jsonwebtoken';
+import { findById } from '../models/staffModel.js';
 
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   const token = req.cookies?.olap_token;
   if (!token) return res.status(401).json({ message: 'Not signed in.' });
-  try {
-    req.auth = jwt.verify(token, process.env.JWT_SECRET);
-    next();
-  } catch {
-    res.status(401).json({ message: 'Session expired.' });
-  }
+  let payload;
+  try { payload = jwt.verify(token, process.env.JWT_SECRET); }
+  catch { return res.status(401).json({ message: 'Session expired.' }); }
+  const user = await findById(payload.sub);
+  if (!user || !user.is_active) return res.status(401).json({ message: 'Session expired.' });
+  req.auth = { ...payload, role: user.role };
+  next();
 }
 
 export const requireRole = (...roles) => (req, res, next) =>

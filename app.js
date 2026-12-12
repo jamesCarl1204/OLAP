@@ -6,6 +6,7 @@ import staffRoutes from './routes/staffRoutes.js';
 import priestRoutes from './routes/priestRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
 import { processOutbox } from './services/emailService.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -16,7 +17,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/priest', priestRoutes);
 app.use('/api/requests', requestRoutes);
-
+app.use('/api/admin', adminRoutes);   
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({ message: 'Server error.' });
