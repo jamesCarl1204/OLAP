@@ -6,6 +6,7 @@ import { useStaff, actions, buildMassEmail } from '../data/store.js';
 import { MASS_STATUS, MASS_PAYMENT, fmtDate, fmtDateTime } from '../data/mock.js';
 import { MASS_TYPES, MASS_TIMES } from '../../../data/certificates.js';
 import styles from '../styles/Staff.module.css';
+import { usePriestApproval } from '../data/usePriestApproval.js';
 
 function KV({ label, value }) {
   return <div><small>{label}</small><strong>{value || '—'}</strong></div>;
@@ -19,13 +20,14 @@ export default function MassModal({ id, onClose }) {
   const [mailOpen, setMailOpen] = useState(false);
   const [sched, setSched] = useState({ date: m?.confirmed_date || '', time: m?.confirmed_time || '' });
   if (!m) return null;
+ const { approved: priestOk } = usePriestApproval('mass', id);
 
   const type = MASS_TYPES.find((t) => t.id === m.type_id);
   const pay = m.payment;
   const gcash = pay.method === 'gcash';
   const open = m.status === 'pending';
   const paid = pay.status === 'paid';
-  const canApprove = open && paid && sched.date && sched.time;
+const canApprove = open && paid && priestOk && sched.date && sched.time;
 
   const confirmReject = () => {
     if (!reason.trim()) return;
@@ -105,7 +107,7 @@ export default function MassModal({ id, onClose }) {
               <textarea autoFocus placeholder={mode === 'reject' ? 'Reason for rejecting this request' : 'Reason for rejecting the payment'} value={reason} onChange={(e) => setReason(e.target.value)} />
             </div>
           )}
-
+           {open && !priestOk && <p className={styles.note} style={{ marginTop: '0.6rem' }}>Waiting for the Parish Priest's approval.</p>}
           <h3 className={styles.sect}><i className="fa-solid fa-clock-rotate-left" /> Activity</h3>
           <ul className={styles.timeline}>
             {[...(events[`m${id}`] || [])].reverse().map((e, i) => <li key={i}>{e.note}<small>{e.actor} · {fmtDateTime(e.at)}</small></li>)}

@@ -151,3 +151,54 @@ export async function getPasswordHash(id) {
 
 export const updateName = (id, name) => pool.query('UPDATE users SET full_name = ? WHERE id = ?', [name, id]);
 export const updatePassword = (id, hash) => pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, id]);
+
+// ---- review details (full form + documents) ----
+const PAY_FK = { certificate: 'request_id', baptism: 'baptism_id', mass: 'mass_id', marriage: 'marriage_id' };
+const DOCS = {
+  baptism: { table: 'baptism_documents', fk: 'baptism_id' },
+  marriage: { table: 'marriage_documents', fk: 'marriage_id' },
+};
+
+export async function getRow(kind, id) {
+  const sql = {
+    certificate: `SELECT r.*, g.book_no, g.page_no, g.line_no
+                  FROM certificate_requests r LEFT JOIN registry_records g ON g.id = r.registry_record_id
+                  WHERE r.id = ? LIMIT 1`,
+    baptism: `SELECT b.*, t.title AS type_title FROM baptism_registrations b
+              JOIN baptism_types t ON t.id = b.baptism_type_id WHERE b.id = ? LIMIT 1`,
+    mass: `SELECT m.*, t.title AS type_title FROM mass_intentions m
+           JOIN mass_intention_types t ON t.id = m.mass_type_id WHERE m.id = ? LIMIT 1`,
+    marriage: 'SELECT * FROM marriage_bookings WHERE id = ? LIMIT 1',
+  }[kind];
+  const [[r]] = await pool.query(sql, [id]);
+  return r || null;
+}
+
+export async function listSponsors(baptismId) {
+  const [rows] = await pool.query(
+    'SELECT full_name, address FROM baptism_sponsors WHERE baptism_id = ? ORDER BY position', [baptismId]);
+  return rows;
+}
+
+// Requirement documents + proof of payment. Table / column names come from the constants above.
+export async function listFiles(kind, id) {
+  const files = [];
+  if (DOCS[kind]) {
+    const { table, fk } = DOCS[kind];
+    const [rows] = await pool.query(
+      `SELECT d.doc_type, f.id, f.original_name, f.mime_type
+       FROM ${table} d JOIN files f ON f.id = d.file_id WHERE d.${fk} = ?`, [id]);
+    files.push(...rows);
+  }
+  const [proof] = await pool.query(
+    `SELECT 'proof' AS doc_type, f.id, f.original_name, f.mime_type
+     FROM payments p JOIN files f ON f.id = p.proof_file_id WHERE p.${PAY_FK[kind]} = ? LIMIT 1`, [id]);
+  files.push(...proof);
+  return files;
+}
+
+// ---- for the staff screens: which requests the priest already approved ----
+export async function listApprovedIds() {
+  const [rows] = await pool.query('SELECT kind, ref_id FROM priest_approvals');
+  return rows;
+}

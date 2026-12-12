@@ -30,7 +30,11 @@ export default function PriestLayout() {
       if (res.ok) setPending((await res.json()).items.length);
     } catch { /* offline: keep the old count */ }
   }, []);
-  useEffect(() => { refreshCount(); }, [refreshCount]);
+  useEffect(() => {
+    refreshCount();
+    const t = setInterval(refreshCount, 60000); // new requests show up without a reload
+    return () => clearInterval(t);
+  }, [refreshCount]);
 
   const signOut = async () => {
     try {

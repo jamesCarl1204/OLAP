@@ -5,6 +5,7 @@ import Certificate, { printCertificate } from './Certificate.jsx';
 import { useStaff, actions, buildEmail } from '../data/store.js';
 import styles from '../styles/Staff.module.css';
 import { PARISH_PRIEST } from '../data/mock.js';
+import { usePriestApproval } from '../data/usePriestApproval.js';
 
 // One place for the whole certificate flow: generate -> print -> send by email / release.
 export default function CertificateModal({ id, onClose }) {
@@ -12,6 +13,7 @@ export default function CertificateModal({ id, onClose }) {
   const [signedBy, setSignedBy] = useState(PARISH_PRIEST);
   const [mailKind, setMailKind] = useState(null);
   const certRef = useRef(null);
+const { approved: priestOk } = usePriestApproval('certificate', id);
 
   const req = requests.find((r) => r.id === id);
   if (!req) return null;
@@ -35,10 +37,13 @@ export default function CertificateModal({ id, onClose }) {
     <>
       <Modal title={`${digital ? 'E-certificate' : 'Certificate'} · ${req.reference_no}`} wide onClose={onClose}
         footer={!iss ? (
-          ready
-            ? <button type="button" className={styles.btn} onClick={() => actions.generate(id, signedBy)}><i className="fa-solid fa-file-circle-plus" /> Generate {digital ? 'e-certificate' : 'certificate'}</button>
-            : <span className={styles.muted} style={{ fontSize: '0.8rem' }}>Available once the record is found.</span>
-        ) : <>
+        ready
+       ? <>
+      {!priestOk && <span className={styles.muted} style={{ fontSize: '0.8rem' }}>Waiting for the Parish Priest's approval.</span>}
+      <button type="button" className={styles.btn} disabled={!priestOk} onClick={() => actions.generate(id, signedBy)}><i className="fa-solid fa-file-circle-plus" /> Generate {digital ? 'e-certificate' : 'certificate'}</button>
+    </>
+  : <span className={styles.muted} style={{ fontSize: '0.8rem' }}>Available once the record is found.</span>
+   ) : <>
           <button type="button" className={styles.btnGhost} onClick={() => printCertificate(certRef.current)}><i className="fa-solid fa-print" /> Print / Save as PDF</button>
           {iss.pdf_url && (
             <a className={styles.btnGhost} href={iss.pdf_url} target="_blank" rel="noreferrer">

@@ -41,3 +41,10 @@ export const changePassword = handle(async (req, res) => {
   await S.changePassword(req.auth.sub, req.body);
   res.json({ ok: true });
 });
+
+export const details = handle(async (req, res) => {
+  const { kind, id } = target(req);
+  res.json(await S.details(kind, id));
+});
+// Used by the staff screens (route lives in staffRoutes.js).
+export const approvedIds = handle(async (_req, res) => res.json(await S.approvedMap()));

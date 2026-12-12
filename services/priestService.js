@@ -128,3 +128,79 @@ export async function changePassword(id, b) {
   if (!hash || !(await bcrypt.compare(current, hash))) throw bad('Your current password is incorrect.');
   await P.updatePassword(id, await bcrypt.hash(next, 12));
 }
+
+// ---- review details ----
+const longDate = (d) => (d
+  ? new Date(`${ymd(d)}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })
+  : null);
+const field = (label, value) => ({ label, value: value || null });
+const MARRIAGE_KIND = { catholic: 'Catholic', non_catholic: 'Non-Catholic', civil: 'Civil' };
+const DOC_LABEL = {
+  birth_certificate: 'Birth Certificate', marriage_contract: 'Marriage Contract', no_record: 'Certificate of No Record',
+  groom_baptismal: "Groom's Baptismal Certificate", groom_confirmation: "Groom's Confirmation Certificate",
+  bride_baptismal: "Bride's Baptismal Certificate", bride_confirmation: "Bride's Confirmation Certificate",
+  marriage_license: 'Marriage License', proof: 'Proof of payment',
+};
+
+function fieldsFor(kind, r) {
+  if (kind === 'certificate') {
+    const noRec = r.certificate_type.startsWith('no_record');
+    let registry = '—';
+    if (r.registry_record_id) registry = `Record found · Book ${r.book_no} / Page ${r.page_no} / Line ${r.line_no}`;
+    else if (noRec) registry = 'Checked: no record found in the registry';
+    return [
+      field('Name on certificate', r.subject_name), field('Father', r.father_name), field('Mother (maiden)', r.mother_name),
+      field('Date of birth', longDate(r.birth_date)), field('Place of birth', r.birth_place),
+      field('Date of event', longDate(r.event_date)), field('Purpose', r.purpose),
+      ...(noRec ? [field('Destination church', [r.destination_church, r.destination_city].filter(Boolean).join(', '))] : []),
+      field('Format', r.format === 'digital' ? 'Digital (email)' : 'Hardcopy (pickup)'),
+      field('Registry result', registry),
+    ];
+  }
+  if (kind === 'baptism') {
+    return [
+      field('Child', [r.child_given, r.child_middle, r.child_surname].filter(Boolean).join(' ')),
+      field('Baptism type', r.type_title),
+      field('Date of birth', longDate(r.child_birth_date)), field('Place of birth', r.child_birth_place),
+      field('Father', `${r.father_name} (b. ${r.father_birth_place})`), field('Mother', `${r.mother_name} (b. ${r.mother_birth_place})`),
+      field(`Parents married (${MARRIAGE_KIND[r.marriage_kind] || '—'})`, r.marriage_venue),
+      field('Address', r.parents_address), field('Phone', r.contact_phone),
+      field('Legally married', r.married_legally ? 'Yes' : 'No'), field('Late-registered birth', r.late_birth_reg ? 'Yes' : 'No'),
+    ];
+  }
+  if (kind === 'mass') {
+    return [
+      field('Intention', r.type_title), field('Person to be prayed for', r.prayed_for),
+      field('Special requests', r.special_requests), field('Requestor', r.requestor_name), field('Phone', r.contact_phone),
+    ];
+  }
+  return [
+    field('Marriage type', r.marriage_type === 'special' ? 'Special Marriage' : 'Ordinary Marriage'),
+    field('Groom', r.groom_name), field('Groom birth', `${longDate(r.groom_birth_date) || '—'} · ${r.groom_birth_place || '—'}`),
+    field('Bride', r.bride_name), field('Bride birth', `${longDate(r.bride_birth_date) || '—'} · ${r.bride_birth_place || '—'}`),
+    field('Address', r.address), field('Contact person', r.contact_name), field('Phone', r.contact_phone),
+  ];
+}
+
+export async function details(kind, id) {
+  const r = await P.getRow(kind, id);
+  if (!r) throw bad('Request not found.', 404);
+  const [files, sponsors] = await Promise.all([
+    P.listFiles(kind, id),
+    kind === 'baptism' ? P.listSponsors(id) : [],
+  ]);
+  return {
+    fields: fieldsFor(kind, r),
+    sponsors: sponsors.map((s) => ({ name: s.full_name, address: s.address })),
+    files: files.map((f) => ({
+      label: DOC_LABEL[f.doc_type] || f.doc_type, name: f.original_name,
+      url: `/api/priest/files/${f.id}`, image: String(f.mime_type).startsWith('image/'),
+    })),
+  };
+}
+
+export async function approvedMap() {
+  const out = { certificate: [], baptism: [], mass: [], marriage: [] };
+  for (const r of await P.listApprovedIds()) out[r.kind]?.push(Number(r.ref_id));
+  return { approved: out };
+}

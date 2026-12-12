@@ -6,6 +6,7 @@ import { useStaff, actions, buildBaptismEmail } from '../data/store.js';
 import { BAPTISM_STATUS, PAYMENT_STATUS, peso, fmtDate, fmtDateTime } from '../data/mock.js';
 import { BAPTISM_TYPES, EXTRA_SPONSOR_FEE } from '../../../data/certificates.js';
 import styles from '../styles/Staff.module.css';
+import { usePriestApproval } from '../data/usePriestApproval.js';
 
 function KV({ label, value }) {
   return <div><small>{label}</small><strong>{value || '—'}</strong></div>;
@@ -20,6 +21,7 @@ export default function BaptismModal({ id, onClose }) {
   const [sched, setSched] = useState({ date: b?.confirmed_date || '', time: b?.confirmed_time || '' });
   const [info, setInfo] = useState({ ...(b?.staff || {}) });
   if (!b) return null;
+const { approved: priestOk } = usePriestApproval('baptism', id);
 
   const type = BAPTISM_TYPES.find((t) => t.id === b.type_id);
   const pay = b.payment;
@@ -36,7 +38,7 @@ export default function BaptismModal({ id, onClose }) {
   const fileOf = (k) => b.files.find((f) => f.key === k);
   const missing = required.filter((r) => r.need && !fileOf(r.key));
   const payOk = ['verified', 'paid_on_pickup'].includes(pay.status);
-  const canApprove = open && missing.length === 0 && payOk && sched.date && sched.time;
+  const canApprove = open && missing.length === 0 && payOk && priestOk && sched.date && sched.time;
   const extra = Math.max(0, b.sponsors.length - (type?.freeSponsors || 0));
 
   const confirmReject = () => {
@@ -158,7 +160,7 @@ export default function BaptismModal({ id, onClose }) {
               <textarea autoFocus placeholder={mode === 'reject' ? 'Reason for rejecting (sent to the parent by email)' : 'Reason for rejecting the payment (sent by email)'} value={reason} onChange={(e) => setReason(e.target.value)} />
             </div>
           )}
-
+          {open && !priestOk && <p className={styles.note} style={{ marginTop: '0.6rem' }}>Waiting for the Parish Priest's approval.</p>}
           <h3 className={styles.sect}><i className="fa-solid fa-clock-rotate-left" /> Activity</h3>
           <ul className={styles.timeline}>
             {[...(events[`b${id}`] || [])].reverse().map((e, i) => <li key={i}>{e.note}<small>{e.actor} · {fmtDateTime(e.at)}</small></li>)}
