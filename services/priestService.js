@@ -1,15 +1,25 @@
 import bcrypt from 'bcryptjs';
+import { pool } from '../config/db.js';
 import * as P from '../models/priestModel.js';
-import { lockRequest, findIssued, logEvent as logCertEvent } from '../models/certificateModel.js';
-import { lock as lockModule, logEvent as logModuleEvent } from '../models/staffModuleModel.js';
-import { runAction, HttpError } from './certificateWorkflow.js';
+import { lock as lockModule, logEvent as logModuleEvent, queueEmail } from '../models/staffModuleModel.js';
+import { HttpError } from './certificateWorkflow.js';
 import { runModuleAction } from './staffModuleWorkflow.js';
+import { processOutbox } from './emailService.js';
+import { logActivity } from '../utils/activityLog.js';
 import { ymd } from '../utils/format.js';
-import { text } from '../utils/validate.js';
+import { text, validDate, localToday } from '../utils/validate.js';
 
-export const KINDS = ['certificate', 'baptism', 'mass', 'marriage'];
+// Certificates are handled by the staff only. The priest works on these kinds.
+export const KINDS = P.PRIEST_KINDS;
 const PAY_OK = ['verified', 'paid_on_pickup'];
+const SIGN = '\n\nThank you!\nOUR LADY OF THE AIRWAYS PARISH';
+const LABEL = { baptism: 'Baptism registration', mass: 'Mass Intention request', marriage: 'Marriage booking' };
+const WHO = { baptism: (r) => r.parent_print_name, mass: (r) => r.requestor_name, marriage: (r) => r.contact_name };
 const bad = (message, status = 400) => new HttpError(status, message);
+const mustKind = (kind) => { if (!KINDS.includes(kind)) throw bad('Unknown request type.'); };
+const longDay = (d) => new Date(`${d}T00:00:00Z`)
+  .toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const trend = (cur, prev) => (prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null);
 
 const toItem = (r) => ({
   kind: r.kind, id: r.id, reference_no: r.reference_no, sub_type: r.sub_type, detail: r.detail,
@@ -18,7 +28,6 @@ const toItem = (r) => ({
   fee: r.fee == null ? null : Number(r.fee),
   pay_method: r.pay_method, pay_status: r.pay_status, submitted_at: r.submitted_at,
 });
-
 const toActivity = (e) => ({
   id: e.id, note: e.note, at: e.created_at, reference_no: e.reference_no,
   actor: e.full_name || 'Requester', role: e.role || null,
@@ -26,19 +35,35 @@ const toActivity = (e) => ({
 
 // ---- dashboard ----
 export async function dashboard() {
-  const [pending, pendingCount, approved, upcoming, activities] = await Promise.all([
-    P.listPending(5), P.countPending(), P.countApproved(), P.countUpcoming(), P.listActivities(6),
+  const t = new Date();
+  const first = (off) => ymd(new Date(t.getFullYear(), t.getMonth() + off, 1));
+  const [m0, m1, mPrev] = [first(0), first(1), first(-1)];
+  const today = ymd(t);
+  const week = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7));
+
+  const [pending, pendingCount, approved, apNow, apPrev, upcoming, activities, revenue, sched] = await Promise.all([
+    P.listPending(8), P.countPending(), P.countApproved(),
+    P.countApprovedBetween(m0, m1), P.countApprovedBetween(mPrev, m0),
+    P.countUpcoming(), P.listActivities(6), P.revenueByMonth(), P.listSchedule(today, week),
   ]);
+  const revNow = revenue[m0.slice(0, 7)] || 0;
+  const revPrev = revenue[mPrev.slice(0, 7)] || 0;
+
   return {
-    stats: { pending: pendingCount, approved, upcoming },
+    stats: {
+      pending: pendingCount, approved, upcoming,
+      approvedChange: trend(apNow, apPrev),
+      revenue: { current: revNow, previous: revPrev, change: trend(revNow, revPrev) },
+    },
     pending: pending.map(toItem),
+    schedule: sched
+      .filter((s) => ['baptism', 'marriage'].includes(s.kind)) // funerals will join once that module exists
+      .map((s) => ({ kind: s.kind, id: s.id, reference_no: s.reference_no, status: s.status, date: ymd(s.d), time: s.t, title: s.title })),
     activities: activities.map(toActivity),
   };
 }
 
-export async function listApprovals() {
-  return { items: (await P.listPending(200)).map(toItem) };
-}
+export async function listApprovals() { return { items: (await P.listPending(200)).map(toItem) }; }
 
 export async function listRequests() {
   const rows = await P.listAllRequests();
@@ -46,34 +71,52 @@ export async function listRequests() {
 }
 
 // ---- approve / reject ----
-// Same rules as PENDING_SQL in priestModel.js, checked on a locked row.
 async function lockEligible(c, kind, id) {
-  if (kind === 'certificate') {
-    const r = await lockRequest(c, id);
-    if (!r) return { r: null };
-    return { r, ok: r.status === 'ready' && !(await findIssued(c, id)) };
-  }
   const r = await lockModule(c, kind, id);
   if (!r) return { r: null };
   const paid = kind === 'mass' ? r.pay_status === 'verified' : PAY_OK.includes(r.pay_status);
   return { r, ok: r.status === 'pending' && paid };
 }
 
-export async function approve(kind, id, userId, rawNote) {
-  const note = text(rawNote, 500) || null;
+// b: { note?, appointment_date?, appointment_time? }
+export async function approve(kind, id, userId, b = {}, ip = null) {
+  mustKind(kind);
+  const note = text(b.note, 500) || null;
+  const date = text(b.appointment_date, 10) || null;
+  const time = text(b.appointment_time, 30) || null;
+  if (date || time) {
+    if (!date || !time) throw bad('Set both the date and the time of the appointment.');
+    if (!validDate(date) || date < localToday()) throw bad('Choose a valid appointment date.');
+  }
+
   const c = await P.getConnection();
+  let ref = '';
   try {
     await c.beginTransaction();
     const { r, ok } = await lockEligible(c, kind, id);
     if (!r) throw bad('Request not found.', 404);
+    if (!(await P.needsPriest(c, kind, id))) throw bad('This request does not need the Parish Priest.', 409);
     if (await P.isPriestApproved(c, kind, id)) throw bad('This request is already approved.', 409);
     if (!ok) throw bad("This request is not waiting for the Parish Priest's approval.", 409);
+    ref = r.reference_no;
 
-    await P.insertApproval(c, kind, id, userId, note);
-    const msg = note ? `Approved by the Parish Priest. Note: ${note}` : 'Approved by the Parish Priest.';
-    if (kind === 'certificate') await logCertEvent(c, id, userId, 'status_changed', r.status, r.status, msg);
-    else await logModuleEvent(c, kind, id, userId, 'status_changed', r.status, r.status, msg);
+    await P.insertApproval(c, kind, id, userId, { note, date, time });
+    const when = date ? `${longDay(date)} at ${time}` : null;
+    const msg = ['Approved by the Parish Priest.', when && `Appointment: ${when}.`, note && `Note: ${note}`].filter(Boolean).join(' ');
+    await logModuleEvent(c, kind, id, userId, 'status_changed', r.status, r.status, msg);
 
+    if (r.contact_email) {
+      await queueEmail(c, kind, id, {
+        toEmail: r.contact_email, key: 'priest_approved',
+        subject: `Your ${LABEL[kind]} was approved (${r.reference_no})`,
+        body: `Hello, ${WHO[kind](r)}!\n\nYour ${LABEL[kind]} (${r.reference_no}) has been reviewed and approved by the Parish Priest.`
+          + `${when ? `\n\nAppointment with the Parish Priest: ${when}` : ''}`
+          + `${note ? `\nNote from the Parish Priest: ${note}` : ''}`
+          + `\n\nThe parish office will confirm the final schedule by email.${SIGN}`,
+      });
+    } else {
+      await logModuleEvent(c, kind, id, userId, 'email_sent', null, null, 'No email address on file. Contact the requester by phone.');
+    }
     await c.commit();
   } catch (e) {
     await c.rollback();
@@ -81,14 +124,16 @@ export async function approve(kind, id, userId, rawNote) {
   } finally {
     c.release();
   }
+  processOutbox().catch((e) => console.error('Outbox error', e)); // send now, not in 30s
+  await logActivity(userId, 'priest_approved', { type: kind, id, ip, details: `Parish Priest approved ${ref}${date ? ` (appointment ${date} ${time})` : ''}.` });
 }
 
-// Rejecting reuses the staff workflow, so the request is closed and the requester is emailed the same way.
-export function reject(kind, id, userId, reason) {
-  const body = { reason };
-  return kind === 'certificate'
-    ? runAction(id, 'reject', body, userId)
-    : runModuleAction(kind, id, 'reject', body, userId);
+// Rejecting reuses the staff workflow: request is closed, requester is emailed, event is logged. Reason is required.
+export async function reject(kind, id, userId, reason, ip = null) {
+  mustKind(kind);
+  if (!(await P.needsPriest(pool, kind, id))) throw bad('This request does not need the Parish Priest.', 409);
+  await runModuleAction(kind, id, 'reject', { reason }, userId);
+  await logActivity(userId, 'priest_rejected', { type: kind, id, ip, details: `Parish Priest rejected ${kind} #${id}: ${String(reason).trim().slice(0, 300)}` });
 }
 
 // ---- calendar ----
@@ -98,10 +143,7 @@ export async function calendar(month) {
   const last = new Date(Number(m[1]), Number(m[2]), 0).getDate();
   const rows = await P.listSchedule(`${m[1]}-${m[2]}-01`, `${m[1]}-${m[2]}-${String(last).padStart(2, '0')}`);
   return {
-    events: rows.map((r) => ({
-      kind: r.kind, id: r.id, reference_no: r.reference_no, status: r.status,
-      date: ymd(r.d), time: r.t, title: r.title,
-    })),
+    events: rows.map((r) => ({ kind: r.kind, id: r.id, reference_no: r.reference_no, status: r.status, date: ymd(r.d), time: r.t, title: r.title })),
   };
 }
 
@@ -111,14 +153,12 @@ export async function profile(id) {
   if (!user) throw bad('Account not found.', 404);
   return { user };
 }
-
 export async function updateProfile(id, b) {
   const name = text(b?.full_name, 255).toUpperCase();
   if (name.length < 3) throw bad('Enter your full name.');
   await P.updateName(id, name);
   return profile(id);
 }
-
 export async function changePassword(id, b) {
   const current = String(b?.current ?? '');
   const next = String(b?.next ?? '');
@@ -143,20 +183,6 @@ const DOC_LABEL = {
 };
 
 function fieldsFor(kind, r) {
-  if (kind === 'certificate') {
-    const noRec = r.certificate_type.startsWith('no_record');
-    let registry = '—';
-    if (r.registry_record_id) registry = `Record found · Book ${r.book_no} / Page ${r.page_no} / Line ${r.line_no}`;
-    else if (noRec) registry = 'Checked: no record found in the registry';
-    return [
-      field('Name on certificate', r.subject_name), field('Father', r.father_name), field('Mother (maiden)', r.mother_name),
-      field('Date of birth', longDate(r.birth_date)), field('Place of birth', r.birth_place),
-      field('Date of event', longDate(r.event_date)), field('Purpose', r.purpose),
-      ...(noRec ? [field('Destination church', [r.destination_church, r.destination_city].filter(Boolean).join(', '))] : []),
-      field('Format', r.format === 'digital' ? 'Digital (email)' : 'Hardcopy (pickup)'),
-      field('Registry result', registry),
-    ];
-  }
   if (kind === 'baptism') {
     return [
       field('Child', [r.child_given, r.child_middle, r.child_surname].filter(Boolean).join(' ')),
@@ -183,12 +209,10 @@ function fieldsFor(kind, r) {
 }
 
 export async function details(kind, id) {
+  mustKind(kind);
   const r = await P.getRow(kind, id);
   if (!r) throw bad('Request not found.', 404);
-  const [files, sponsors] = await Promise.all([
-    P.listFiles(kind, id),
-    kind === 'baptism' ? P.listSponsors(id) : [],
-  ]);
+  const [files, sponsors] = await Promise.all([P.listFiles(kind, id), kind === 'baptism' ? P.listSponsors(id) : []]);
   return {
     fields: fieldsFor(kind, r),
     sponsors: sponsors.map((s) => ({ name: s.full_name, address: s.address })),
@@ -199,8 +223,5 @@ export async function details(kind, id) {
   };
 }
 
-export async function approvedMap() {
-  const out = { certificate: [], baptism: [], mass: [], marriage: [] };
-  for (const r of await P.listApprovedIds()) out[r.kind]?.push(Number(r.ref_id));
-  return { approved: out };
-}
+// For the staff screens: requests the staff may continue (priest approved, or no priest needed).
+export async function approvedMap() { return { approved: await P.listClearedIds() }; }

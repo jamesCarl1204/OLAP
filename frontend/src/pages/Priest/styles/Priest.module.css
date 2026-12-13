@@ -344,3 +344,28 @@
   .quickTile { transition: none; }
   .quickTile:hover { transform: none; }
 }
+
+
+/* ---- appended: clear numbers, trends, approve button ---- */
+.stat b {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+.trend { display: block; margin-top: 0.15rem; font-family: Arial, Helvetica, sans-serif; font-size: 0.72rem; font-weight: 700; }
+.up { color: #166534; }
+.down { color: #991b1b; }
+.approve {
+  padding: 0.35rem 0.95rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  background: linear-gradient(to right, var(--gold-400), var(--gold-500));
+  border-radius: 999px;
+}
+.approve:hover { filter: brightness(1.05); }
+.legendNote { font-size: 0.75rem; color: var(--navy-600); }
+@media (min-width: 640px) {
+  .quick { grid-template-columns: repeat(3, 1fr); }
+}

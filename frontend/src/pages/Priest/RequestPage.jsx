@@ -8,12 +8,13 @@ import styles from '../Staff/styles/Staff.module.css';
 
 const TABS = [
   { id: 'all', label: 'All' },
-  { id: 'certificate', label: 'Certificates' },
-  { id: 'bookings', label: 'Baptism, Mass, Marriage' },
+  { id: 'baptism', label: 'Baptisms' },
+  { id: 'mass', label: 'Mass Intentions' },
+  { id: 'marriage', label: 'Marriages' },
 ];
-const inTab = (r, t) => t === 'all' || (t === 'bookings' ? r.kind !== 'certificate' : r.kind === t);
+const inTab = (r, t) => t === 'all' || r.kind === t;
 
-// Read-only list of every request. Changes are made by the staff or in Approvals.
+// Read-only list. Changes are made by the staff or in Approvals. Certificates are not shown (staff only).
 export default function PriestRequestsPage() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.id === params.get('kind')) ? params.get('kind') : 'all';
@@ -52,9 +53,7 @@ export default function PriestRequestsPage() {
       <div className={styles.toolbar}>
         <div className={styles.tabs}>
           {TABS.map((t) => (
-            <button key={t.id} type="button" className={`${styles.tab} ${tab === t.id ? styles.on : ''}`} onClick={() => setTab(t.id)}>
-              {t.label}
-            </button>
+            <button key={t.id} type="button" className={`${styles.tab} ${tab === t.id ? styles.on : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>
           ))}
         </div>
         <div className={styles.search}>

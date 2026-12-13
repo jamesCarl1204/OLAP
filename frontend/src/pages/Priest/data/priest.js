@@ -1,24 +1,21 @@
-import { CERT_LABELS, STATUS, BAPTISM_STATUS } from '../../Staff/data/mock.js';
-import { notify, askText } from '../../Staff/data/dialog.js';
+import { BAPTISM_STATUS } from '../../Staff/data/mock.js';
+import { notify } from '../../Staff/data/dialog.js';
 
-export const KIND_LABEL = {
-  certificate: 'Certificate', baptism: 'Baptism Registration', mass: 'Mass Intention', marriage: 'Marriage Booking',
-};
-export const KIND_ICON = {
-  certificate: 'fa-solid fa-stamp', baptism: 'fa-solid fa-water', mass: 'fa-solid fa-hands-praying', marriage: 'fa-solid fa-ring',
-};
+// Certificates are handled by the staff only, so they are not part of the priest side.
+export const KIND_LABEL = { baptism: 'Baptism Registration', mass: 'Mass Intention', marriage: 'Marriage Booking' };
+export const KIND_ICON = { baptism: 'fa-solid fa-water', mass: 'fa-solid fa-hands-praying', marriage: 'fa-solid fa-ring' };
 
-export const typeLabel = (row) =>
-  row.kind === 'certificate' ? `${CERT_LABELS[row.sub_type] || ''} Certificate`.trim() : KIND_LABEL[row.kind];
+export const typeLabel = (row) => KIND_LABEL[row.kind] || row.kind;
 
-// Certificates use STATUS; baptism / mass / marriage share the BAPTISM_STATUS labels.
-export function statusOf(row) {
-  const map = row.kind === 'certificate' ? STATUS : BAPTISM_STATUS;
-  return map[row.status] || { label: row.status, tone: 'muted' };
-}
+// Baptism / mass / marriage share the same status labels.
+export const statusOf = (row) => BAPTISM_STATUS[row.status] || { label: row.status, tone: 'muted' };
 
 // "REV. FR. RICARDO F. VALENCIA, JR." -> "Rev. Fr. Ricardo F. Valencia, Jr."
 export const titleCase = (s) => String(s ?? '').toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+
+// Pending for 3 days or more is shown in red.
+export const waitingDays = (row) => Math.max(0, Math.floor((Date.now() - new Date(row.submitted_at).getTime()) / 86400000));
+export const isOverdue = (row) => waitingDays(row) >= 3;
 
 export async function send(method, path, body) {
   try {
@@ -41,12 +38,6 @@ async function post(path, body) {
   return ok;
 }
 
-export const approveItem = (item, note = '') => post(`/api/priest/approvals/${item.kind}/${item.id}/approve`, { note });
+// body: { note, appointment_date, appointment_time }
+export const approveItem = (item, body) => post(`/api/priest/approvals/${item.kind}/${item.id}/approve`, body);
 export const rejectItem = (item, reason) => post(`/api/priest/approvals/${item.kind}/${item.id}/reject`, { reason });
-
-// Used by the Reject buttons in tables (asks for the reason first).
-export async function askAndReject(item) {
-  const r = await askText(`Reason for rejecting ${item.reference_no}. This is emailed to the requester.`, { title: 'Reject request' });
-  if (!r || !r.trim()) return false;
-  return rejectItem(item, r.trim());
-}

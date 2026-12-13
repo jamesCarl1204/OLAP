@@ -69,8 +69,8 @@ export default function ParishCalendar() {
 
       <div className={styles.dayList}>
         {error && <p className={styles.empty}>{error}</p>}
-        {!error && list.length === 0 && <p className={styles.dayEmpty}>No schedules on this day.</p>}
-        {list.map((e) => (
+        {!error && <p className={styles.dayEmpty}><b>{list.length}</b> event{list.length === 1 ? '' : 's'} scheduled on {new Date(`${picked}T00:00:00`).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}.</p>}
+         {list.map((e) => (
           <div key={`${e.kind}${e.id}`} className={styles.dayItem}>
             <time>{e.time || '—'}</time>
             <div>

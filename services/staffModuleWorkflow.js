@@ -4,6 +4,7 @@ import { HttpError } from './certificateWorkflow.js';
 import { text, validDate, localToday } from '../utils/validate.js';
 import { ymd } from '../utils/format.js';
 import { processOutbox } from './emailService.js';
+import { isCleared } from '../models/priestModel.js';
 
 const bad = (m, s = 400) => new HttpError(s, m);
 const need = (ok, m) => { if (!ok) throw bad(m, 409); };
@@ -123,6 +124,7 @@ const BAPTISM = {
 
   async approve(c, kind, r, b, u) {
     isOpen(kind, r);
+    need(await isCleared(c, kind, r.id), "Waiting for the Parish Priest's approval.");
     const have = await M.baptismDocTypes(c, r.id);
     const missing = [
       ['birth_certificate', 'Birth Certificate', true],

@@ -4,6 +4,7 @@ import { listMarriages } from '../controllers/marriageController.js';
 import { listRequests, listBaptisms, listMasses, searchRegistry, act, getFile, getCertificatePdf } from '../controllers/staffController.js';
 import { actBaptism, actMass, actMarriage, retryEmailCtl, listRecords } from '../controllers/staffModuleController.js';
 import { getReports, listPayments, createRecord } from '../controllers/reportController.js';
+import { approvedIds } from '../controllers/priestController.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
@@ -24,5 +25,5 @@ router.post('/emails/:id/retry', retryEmailCtl);
 router.get('/records', listRecords);
 router.get('/reports', getReports);
 router.get('/payments', listPayments);
-
+router.get('/priest-approvals', approvedIds);
 export default router;

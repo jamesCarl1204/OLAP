@@ -75,7 +75,7 @@ export default function PriestLayout() {
 
       {open && <div className={styles.backdrop} onClick={close} />}
 
-      <div className={styles.main}>
+      <div className={`${styles.main} app-main`}>
         <header className={styles.top}>
           <button className={styles.burger} onClick={() => setOpen(true)} aria-label="Open menu">
             <i className="fa-solid fa-bars" />

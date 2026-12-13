@@ -35,6 +35,7 @@ import AdminRolesPage from './pages/Admin/RolesPage.jsx';
 import AdminSettingsPage from './pages/Admin/SettingsPage.jsx';
 import AdminLogsPage from './pages/Admin/LogsPage.jsx';
 import AdminBackupPage from './pages/Admin/BackupPage.jsx';
+import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -63,7 +64,7 @@ export default function App() {
         </Route>
 
         {/* Parish staff (and admin) */}
-        <Route element={<ProtectedRoute roles={['admin', 'staff']} />}>
+        <Route element={<ProtectedRoute roles={[ 'staff']} />}>
           <Route path="/staff" element={<StaffLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="requests" element={<RequestsPage />} />
@@ -80,12 +81,12 @@ export default function App() {
         </Route>
 
         {/* Parish Priest (admin can view too) */}
-        <Route element={<ProtectedRoute roles={['priest', 'admin']} />}>
+        <Route element={<ProtectedRoute roles={['priest']} />}>
           <Route path="/priest" element={<PriestLayout />}>
             <Route index element={<PriestDashboardPage />} />
             <Route path="approvals" element={<ApprovalsPage />} />
             <Route path="requests" element={<PriestRequestsPage />} />
-            <Route path="reports" element={<ReportsPage endpoint="/api/priest/reports" />} />
+            <Route path="reports" element={<PriestReportsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>

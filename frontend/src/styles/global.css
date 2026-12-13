@@ -93,3 +93,14 @@ img {
   background: var(--gold-500);
   margin: 1.25rem auto;
 }
+
+
+/* ---- appended: print / Save as PDF for the Parish Reports page ---- */
+.print-only { display: none; }
+@media print {
+  aside, header, .no-print, .backdrop { display: none !important; }
+  .print-only { display: block !important; }
+  .app-main { margin-left: 0 !important; }
+  body { background: #fff !important; }
+  @page { margin: 12mm; }
+}
