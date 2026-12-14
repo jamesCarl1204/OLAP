@@ -107,7 +107,7 @@ export async function approve(kind, id, userId, b = {}, ip = null) {
 
     if (r.contact_email) {
       await queueEmail(c, kind, id, {
-        toEmail: r.contact_email, key: 'priest_approved',
+        toEmail: r.contact_email, key: 'approved',
         subject: `Your ${LABEL[kind]} was approved (${r.reference_no})`,
         body: `Hello, ${WHO[kind](r)}!\n\nYour ${LABEL[kind]} (${r.reference_no}) has been reviewed and approved by the Parish Priest.`
           + `${when ? `\n\nAppointment with the Parish Priest: ${when}` : ''}`
