@@ -35,3 +35,7 @@ export const handleMarriageUploads = wrap(
     { name: 'license', maxCount: 1 },
     { name: 'proof', maxCount: 1 },
   ]));
+
+  // Announcement poster: one image.
+export const handleAnnouncementUpload = wrap(
+  multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 } }).single('image'));

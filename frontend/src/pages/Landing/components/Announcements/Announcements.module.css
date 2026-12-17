@@ -1,0 +1,67 @@
+.section { padding: 5rem 0; background: var(--ivory-50); }
+.head { max-width: 48rem; margin: 0 auto 3rem; text-align: center; }
+.head h2 { font-size: 2.25rem; font-weight: 500; color: var(--navy-900); margin-top: 0.5rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--ivory-200);
+  border-radius: 1.1rem;
+  box-shadow: var(--shadow);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.card img { width: 100%; height: auto; display: block; }
+.cardBody { display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1.1rem 1.2rem; }
+.cardBody time { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-700); }
+.cardBody strong { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.25; color: var(--navy-900); }
+.cardBody small { font-size: 0.82rem; line-height: 1.5; color: var(--navy-700); }
+.cardBody em { margin-top: 0.4rem; font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); }
+.card:hover em { color: var(--gold-700); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 27, 45, 0.75);
+}
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 44rem;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+}
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(15, 27, 45, 0.7);
+}
+.poster { width: 100%; height: auto; display: block; }
+.detail { padding: 1.25rem 1.5rem 1.75rem; }
+.detail time { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-700); }
+.detail h3 { margin: 0.25rem 0 0.75rem; font-size: 1.7rem; color: var(--navy-900); }
+.detail p { white-space: pre-wrap; font-size: 0.95rem; line-height: 1.7; color: var(--navy-800); }
+
+@media (min-width: 640px) { .head h2 { font-size: 3rem; } }

@@ -11,6 +11,7 @@ const NAV = [
   { to: '/admin/logs', label: 'Activity Logs', icon: 'fa-solid fa-clock-rotate-left' },
   { to: '/admin/reports', label: 'Reports', icon: 'fa-solid fa-chart-column' },
   { to: '/admin/backup', label: 'Backup & Security', icon: 'fa-solid fa-shield-halved' },
+  { to: '/admin/announcements', label: 'Announcements', icon: 'fa-solid fa-bullhorn' }
 ];
 
 const initials = (name) => String(name || 'Admin').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();

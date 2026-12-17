@@ -5,10 +5,18 @@ import { listRequests, listBaptisms, listMasses, searchRegistry, act, getFile, g
 import { actBaptism, actMass, actMarriage, retryEmailCtl, listRecords } from '../controllers/staffModuleController.js';
 import { getReports, listPayments, createRecord } from '../controllers/reportController.js';
 import { approvedIds } from '../controllers/priestController.js';
+import { requirePermission } from '../middleware/permissionMiddleware.js';
+import * as N from '../controllers/announcementController.js';
+import { handleAnnouncementUpload } from '../middleware/uploadProof.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
-
+const manage = requirePermission('announcements.manage');
+router.get('/announcements', manage, N.list);
+router.post('/announcements', manage, handleAnnouncementUpload, N.create);
+router.put('/announcements/:id', manage, handleAnnouncementUpload, N.update);
+router.post('/announcements/:id/publish', manage, N.publish);
+router.delete('/announcements/:id', manage, N.remove)
 router.get('/requests', listRequests);
 router.get('/baptisms', listBaptisms);
 router.get('/masses', listMasses);

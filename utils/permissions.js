@@ -9,6 +9,7 @@ export const PERMISSIONS = [
   { key: 'reports.view',       label: 'View reports' },
   { key: 'emails.manage',      label: 'Manage the email outbox' },
   { key: 'approvals.decide',   label: 'Approve / reject (Parish Priest approval)' },
+  { key: 'announcements.manage', label: 'Manage announcements' },
 ];
 
 const ALL = PERMISSIONS.map((p) => p.key);

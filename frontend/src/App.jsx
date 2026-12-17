@@ -36,6 +36,7 @@ import AdminSettingsPage from './pages/Admin/SettingsPage.jsx';
 import AdminLogsPage from './pages/Admin/LogsPage.jsx';
 import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
+import AnnouncementsPage from './pages/Staff/AnnouncementsPage.jsx';
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -77,6 +78,8 @@ export default function App() {
             <Route path="baptisms" element={<BaptismsPage />} />
             <Route path="masses" element={<MassIntentionsPage />} />
             <Route path="marriages" element={<MarriageBookingsPage />} />
+            <Route path="announcements" element={<AnnouncementsPage />} />
+
           </Route>
         </Route>
 
@@ -91,8 +94,9 @@ export default function App() {
           </Route>
         </Route>
          {/* Admin only */}
-        <Route element={<ProtectedRoute roles={['admin']} />}>
-  <Route path="/admin" element={<AdminLayout />}>
+
+ <Route element={<ProtectedRoute roles={['admin']} />}>
+    <Route path="/admin" element={<AdminLayout />}>
     <Route index element={<AdminDashboardPage />} />
     <Route path="users" element={<AdminUsersPage />} />
     <Route path="roles" element={<AdminRolesPage />} />
@@ -100,6 +104,7 @@ export default function App() {
     <Route path="logs" element={<AdminLogsPage />} />
     <Route path="reports" element={<ReportsPage />} />
     <Route path="backup" element={<AdminBackupPage />} />
+    <Route path="announcements" element={<AnnouncementsPage />} />
   </Route>
 </Route>
       </Routes>
