@@ -26,11 +26,6 @@ const KINDS = {
     rejectSubject: 'Your Mass Intention Request Could Not Be Approved',
     rejectTail: 'Please contact the Parish Office.',
   },
-  marriage: {
-    open: ['pending', 'on_hold'], label: 'Marriage booking', who: (r) => r.contact_name,
-    rejectSubject: 'Your Marriage Booking Could Not Be Approved',
-    rejectTail: 'Please contact the parish office.',
-  },
 };
 
 // ---- helpers ----
