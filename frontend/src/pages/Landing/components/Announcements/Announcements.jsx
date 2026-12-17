@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import styles from './AnnouncementsPage.module.css';
+import styles from './Announcements.module.css';
 
 const day = (s) => new Date(s).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
 

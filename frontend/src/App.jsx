@@ -36,6 +36,7 @@ import AdminLogsPage from './pages/Admin/LogsPage.jsx';
 import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
 import AnnouncementsPage from "./pages/Staff/components/AnnouncementsPage.jsx";
+import AnnouncementsPublicPage from './pages/Landing/components/Announcements/Announcements.jsx';
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -60,7 +61,7 @@ export default function App() {
           <Route path="/register/baptism" element={<BaptismRegistrationPage />} />
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
           <Route path="/marriage-inquiry" element={<MarriageInquiryPage />} />
-          <Route path="/announcements" element={<AnnouncementsPublicPage />} />
+           <Route path="/announcements" element={<AnnouncementsPublicPage />} />
         </Route>
 
         {/* Parish staff (and admin) */}
