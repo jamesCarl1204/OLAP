@@ -63,7 +63,7 @@ export async function dashboard() {
   };
 }
 
-export async function listApprovals() { return { items: (await P.listPending(200)).map(toItem) }; }
+export async function listApprovals() { return { items: (await P.listPending(200)).filter((r) => KINDS.includes(r.kind)).map(toItem) }; }
 
 export async function listRequests() {
   const rows = await P.listAllRequests();
