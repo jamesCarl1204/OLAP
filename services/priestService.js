@@ -13,8 +13,8 @@ import { text, validDate, localToday } from '../utils/validate.js';
 export const KINDS = P.PRIEST_KINDS;
 const PAY_OK = ['verified', 'paid_on_pickup'];
 const SIGN = '\n\nThank you!\nOUR LADY OF THE AIRWAYS PARISH';
-const LABEL = { baptism: 'Baptism registration', mass: 'Mass Intention request', marriage: 'Marriage booking' };
-const WHO = { baptism: (r) => r.parent_print_name, mass: (r) => r.requestor_name, marriage: (r) => r.contact_name };
+const LABEL = { baptism: 'Baptism registration', mass: 'Mass Intention request' };
+const WHO = { baptism: (r) => r.parent_print_name, mass: (r) => r.requestor_name };
 const bad = (message, status = 400) => new HttpError(status, message);
 const mustKind = (kind) => { if (!KINDS.includes(kind)) throw bad('Unknown request type.'); };
 const longDay = (d) => new Date(`${d}T00:00:00Z`)
@@ -63,7 +63,7 @@ export async function dashboard() {
   };
 }
 
-export async function listApprovals() { return { items: (await P.listPending(200)).map(toItem) }; }
+export async function listApprovals() { return { items: (await P.listPending(200)).filter((r) => KINDS.includes(r.kind)).map(toItem) }; }
 
 export async function listRequests() {
   const rows = await P.listAllRequests();
@@ -201,10 +201,7 @@ function fieldsFor(kind, r) {
     ];
   }
   return [
-    field('Marriage type', r.marriage_type === 'special' ? 'Special Marriage' : 'Ordinary Marriage'),
-    field('Groom', r.groom_name), field('Groom birth', `${longDate(r.groom_birth_date) || '—'} · ${r.groom_birth_place || '—'}`),
-    field('Bride', r.bride_name), field('Bride birth', `${longDate(r.bride_birth_date) || '—'} · ${r.bride_birth_place || '—'}`),
-    field('Address', r.address), field('Contact person', r.contact_name), field('Phone', r.contact_phone),
+    field('Request details', 'This request type is no longer available for online processing.'),
   ];
 }
 

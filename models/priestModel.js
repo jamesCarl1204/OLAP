@@ -7,7 +7,6 @@ export const getConnection = () => pool.getConnection();
 const RULES = {
   baptism:  { table: 'baptism_registrations', types: 'baptism_types',        fk: 'baptism_type_id', codes: ['special'] },
   mass:     { table: 'mass_intentions',       types: 'mass_intention_types', fk: 'mass_type_id',    codes: ['special'] },
-  marriage: { table: 'marriage_bookings',     types: null,                   fk: null,              codes: null },
 };
 export const PRIEST_KINDS = Object.keys(RULES);
 

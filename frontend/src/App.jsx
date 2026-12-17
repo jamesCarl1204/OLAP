@@ -11,7 +11,7 @@ import ConfirmationRequestPage from './pages/Request/ConfirmationRequestPage.jsx
 import NoRecordRequestPage from './pages/Request/NoRecordRequestPage.jsx';
 import BaptismRegistrationPage from './pages/Request/BaptismRegistrationPage.jsx';
 import MassIntentionPage from './pages/Request/MassIntentionPage.jsx';
-import MarriageBookingPage from './pages/Request/MarriageBookingPage.jsx';
+import MarriageInquiryPage from './pages/Request/MarriageInquiryPage.jsx';
 import DashboardPage from './pages/Staff/DashboardPage.jsx';
 import RequestsPage from './pages/Staff/RequestsPage.jsx';
 import RequestDetailPage from './pages/Staff/RequestDetailPage.jsx';
@@ -22,7 +22,6 @@ import ReportsPage from './pages/Staff/ReportsPage.jsx';
 import EmailsPage from './pages/Staff/EmailsPage.jsx';
 import BaptismsPage from './pages/Staff/BaptismsPage.jsx';
 import MassIntentionsPage from './pages/Staff/MassIntentionsPage.jsx';
-import MarriageBookingsPage from './pages/Staff/MarriageBookingsPage.jsx';
 import PriestDashboardPage from './pages/Priest/DashboardPage.jsx';
 import ApprovalsPage from './pages/Priest/ApprovalsPage.jsx';
 import PriestRequestsPage from './pages/Priest/RequestPage.jsx';
@@ -61,7 +60,7 @@ export default function App() {
           <Route path="/request/no-record/:kind" element={<NoRecordRequestPage />} />
           <Route path="/register/baptism" element={<BaptismRegistrationPage />} />
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
-          <Route path="/register/marriage" element={<MarriageBookingPage />} />
+          <Route path="/marriage-inquiry" element={<MarriageInquiryPage />} />
         </Route>
 
         {/* Parish staff (and admin) */}
@@ -77,9 +76,7 @@ export default function App() {
             <Route path="emails" element={<EmailsPage />} />
             <Route path="baptisms" element={<BaptismsPage />} />
             <Route path="masses" element={<MassIntentionsPage />} />
-            <Route path="marriages" element={<MarriageBookingsPage />} />
-            <Route path="announcements" element={<AnnouncementsPage />} />
-
+         <Route path="announcements" element={<AnnouncementsPage />} />
           </Route>
         </Route>
 
