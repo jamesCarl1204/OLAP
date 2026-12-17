@@ -4,7 +4,6 @@ import Contact from './components/Contact/Contact.jsx';
 import styles from './LandingPage.module.css';
 import background from '../../assets/background.png';
 import serviceBackground from '../../assets/serviceBackground.png';
-import Announcements from './components/Announcements/Announcements.jsx';
 
 export default function LandingPage() {
   return (
@@ -12,7 +11,6 @@ export default function LandingPage() {
       <div className={styles.showcase} style={{ '--parish-background': `url("${background}")` }}>
         <Hero />
       </div>
-      <Announcements />
       <div className={styles.services} style={{ '--services-background': `url("${serviceBackground}")` }}>
         <Services />
       </div>

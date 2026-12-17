@@ -12,7 +12,8 @@ export default function Header() {
   const isAbout = pathname === '/' && hash === '#about';
   const isServices = pathname === '/' && (hash === '#services' || hash.startsWith('#service-'));
   const isContact = pathname === '/' && hash === '#contact';
-
+  const isAnnouncements = pathname === '/announcements';
+  
   return (
     <header className={styles.header}>
 <div className={styles.wrap}>
@@ -42,6 +43,7 @@ export default function Header() {
               </div>
             </div>
             <Link to="/#contact" className={isContact ? styles.active : ''}>Contact</Link>
+            <Link to="/announcements" className={isAnnouncements ? styles.active : ''}>Announcements</Link>
           </nav>
 
           <div className={styles.actions}>
@@ -68,6 +70,7 @@ export default function Header() {
             <Link to="/request" onClick={close} className={styles.mobilePortal}>
               <i className="fa-regular fa-calendar-check" /> Book Now
             </Link>
+            <Link to="/announcements" className={isAnnouncements ? styles.active : ''}>Announcements</Link>
           </div>
         )}
       </div>

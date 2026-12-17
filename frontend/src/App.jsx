@@ -60,6 +60,7 @@ export default function App() {
           <Route path="/register/baptism" element={<BaptismRegistrationPage />} />
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
           <Route path="/marriage-inquiry" element={<MarriageInquiryPage />} />
+          <Route path="/announcements" element={<AnnouncementsPublicPage />} />
         </Route>
 
         {/* Parish staff (and admin) */}
