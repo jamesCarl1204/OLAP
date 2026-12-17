@@ -35,8 +35,7 @@ import AdminSettingsPage from './pages/Admin/SettingsPage.jsx';
 import AdminLogsPage from './pages/Admin/LogsPage.jsx';
 import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
-import AnnouncementsPage from './pages/Staff/AnnouncementsPage.jsx';
-
+import AnnouncementsPage from "./pages/Staff/components/AnnouncementsPage.jsx";
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
   useEffect(() => {

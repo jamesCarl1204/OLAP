@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import Modal from './components/Modal.jsx';
-import Badge from './components/Badge.jsx';
-import { useApi } from './data/useApi.js';
-import { notify } from './data/dialog.js';
-import styles from './styles/Staff.module.css';
-
+import Modal from './Modal.jsx';
+import Badge from "./Badge.jsx";
+import { useApi } from '../data/useApi.js';
+import { notify } from "../data/dialog.js"
+import styles from "../styles/Staff.module.css";
 const STATE = {
   live: { label: 'Live', tone: 'ok' },
   scheduled: { label: 'Scheduled', tone: 'info' },
