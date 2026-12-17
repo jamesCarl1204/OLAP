@@ -7,12 +7,13 @@ const COLS = `a.id, a.title, a.summary, a.body, a.status, a.image_file_id,
   DATE_FORMAT(a.expires_at, ${FMT}) AS expires_at,
   DATE_FORMAT(COALESCE(a.publish_at, a.created_at), ${FMT}) AS posted_at,
   CASE WHEN a.status <> 'published' THEN 'draft'
-       WHEN a.publish_at > NOW() THEN 'scheduled'
-       WHEN a.expires_at <= NOW() THEN 'expired'
-       ELSE 'live' END AS state`;
-const LIVE = `a.status = 'published' AND (a.publish_at IS NULL OR a.publish_at <= NOW())
-              AND (a.expires_at IS NULL OR a.expires_at > NOW())`;
-const NEWEST = 'COALESCE(a.publish_at, a.created_at) DESC, a.id DESC';
+ WHEN a.publish_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00') THEN 'scheduled'
+WHEN a.expires_at <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00') THEN 'expired'
+  ELSE 'live' END AS state`;
+const LIVE = `a.status = 'published'
+  AND (a.publish_at IS NULL OR a.publish_at <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))
+  AND (a.expires_at IS NULL OR a.expires_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))`;
+  NEWEST = 'COALESCE(a.publish_at, a.created_at) DESC, a.id DESC';
 
 // ---- public ----
 export async function listLive() {
