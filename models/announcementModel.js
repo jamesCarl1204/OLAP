@@ -13,7 +13,7 @@ WHEN a.expires_at <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00') THEN 'expir
 const LIVE = `a.status = 'published'
   AND (a.publish_at IS NULL OR a.publish_at <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))
   AND (a.expires_at IS NULL OR a.expires_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))`;
-  NEWEST = 'COALESCE(a.publish_at, a.created_at) DESC, a.id DESC';
+const  NEWEST = 'COALESCE(a.publish_at, a.created_at) DESC, a.id DESC';
 
 // ---- public ----
 export async function listLive() {
