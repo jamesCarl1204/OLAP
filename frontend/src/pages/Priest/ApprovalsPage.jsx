@@ -11,9 +11,6 @@ const TABS = [
   { id: 'all', label: 'All' },
   { id: 'baptism', label: 'Baptisms' },
   { id: 'mass', label: 'Mass Intentions' },
-  { id: 'marriage', label: 'Marriages' },
-  { id: 'funeral', label: 'Funeral' },
-  { id: 'blessing', label: 'Blessing' },
 ];
 
 export default function ApprovalsPage() {
@@ -62,7 +59,7 @@ export default function ApprovalsPage() {
       <div className={styles.tableWrap}>
         {loading ? <p className={styles.empty}>Loading...</p> : rows.length === 0 ? (
           <p className={styles.empty}>
-            {['funeral', 'blessing'].includes(tab) ? 'There are no requests of this type yet.' : 'Nothing is waiting for your approval here.'}
+            Nothing is waiting for your approval here.
           </p>
         ) : (
           <table className={styles.table}>
