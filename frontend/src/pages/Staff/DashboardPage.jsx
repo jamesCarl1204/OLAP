@@ -15,10 +15,10 @@ const REQ_PENDING = ['submitted', 'payment_check', 'record_check'];
 const SVC_APPROVED = ['approved', 'completed'];
 
 export default function DashboardPage() {
-  const { requests, emails, baptisms, masses, marriages } = useStaff();
+  const { requests, emails, baptisms, masses } = useStaff();
   const { data: report } = useApi('/api/staff/reports');
   const pay = report?.payments;
-  const services = [...baptisms, ...masses, ...marriages];
+  const services = [...baptisms, ...masses];
 
   const total = requests.length + services.length;
   const approved = requests.filter((r) => REQ_APPROVED.includes(r.status)).length

@@ -4,7 +4,6 @@ import { pool } from '../config/db.js';
 const T = {
   baptism: { table: 'baptism_registrations', fk: 'baptism_id' },
   mass: { table: 'mass_intentions', fk: 'mass_id' },
-  marriage: { table: 'marriage_bookings', fk: 'marriage_id' },
 };
 
 export const getConnection = () => pool.getConnection();
@@ -59,15 +58,6 @@ export async function massType(c, typeId) {
 }
 
 // ---- marriage ----
-export async function slotTaken(c, date, time, excludeId) {
-  const [[r]] = await c.query(
-    `SELECT COUNT(*) AS n FROM marriage_bookings
-     WHERE status = 'approved' AND id <> ?
-       AND COALESCE(confirmed_date, requested_date) = ? AND COALESCE(confirmed_time, requested_time) = ?`,
-    [excludeId, date, time]);
-  return r.n > 0;
-}
-
 // ---- records page ----
 export async function listRegistry() {
   const [rows] = await pool.query('SELECT * FROM registry_records ORDER BY full_name LIMIT 2000');

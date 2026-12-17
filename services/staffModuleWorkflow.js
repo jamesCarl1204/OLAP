@@ -26,11 +26,6 @@ const KINDS = {
     rejectSubject: 'Your Mass Intention Request Could Not Be Approved',
     rejectTail: 'Please contact the Parish Office.',
   },
-  marriage: {
-    open: ['pending', 'on_hold'], label: 'Marriage booking', who: (r) => r.contact_name,
-    rejectSubject: 'Your Marriage Booking Could Not Be Approved',
-    rejectTail: 'Please contact the parish office.',
-  },
 };
 
 // ---- helpers ----
@@ -183,22 +178,7 @@ const MASS = {
   },
 };
 
-const MARRIAGE = {
-  ...common, ...holdable,
-
-  async approve(c, kind, r, b, u) {
-    isOpen(kind, r);
-    need(payOk(r), 'The payment is not verified.');
-    const { date, time } = schedOf(b);
-    need(!(await M.slotTaken(c, date, time, r.id)), 'That date and time is already taken by another approved wedding.');
-    await M.setSchedule(c, kind, r.id, date, time);
-    await move(c, kind, r, 'approved', u, `Approved for ${date} ${time}.`);
-    await mail(c, kind, r, u, 'approved', 'Your Marriage Schedule Is Confirmed',
-      `Hello, ${r.contact_name}!\n\nYour marriage booking for ${r.groom_name} and ${r.bride_name} has been approved.\n\nSchedule: ${longDay(date)}, ${time}\nBooking Reference Number: ${r.reference_no}\n\nPlease contact the parish office if you need to change anything.${SIGN}`);
-  },
-};
-
-const ACTIONS = { baptism: BAPTISM, mass: MASS, marriage: MARRIAGE };
+const ACTIONS = { baptism: BAPTISM, mass: MASS };
 
 export async function runModuleAction(kind, id, name, body, userId) {
   const table = ACTIONS[kind];

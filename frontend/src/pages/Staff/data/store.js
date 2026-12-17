@@ -6,7 +6,7 @@ export const TYPE_KEY = { baptismal: 'baptism', confirmation: 'confirmation', ma
 
 // ---- reactive state ----
 let state = {
-  requests: [], baptisms: [], masses: [], marriages: [], events: {}, marriageEvents: {}, records: {}, issued: {}, emails: [],
+  requests: [], baptisms: [], masses: [], events: {}, records: {}, issued: {}, emails: [],
   loading: false, error: '',
 };
 const listeners = new Set();
@@ -48,20 +48,6 @@ export async function refreshBaptisms() {
 }
 
 
-export async function refreshMarriages() {
-  try {
-    const res = await fetch('/api/staff/marriages', { credentials: 'include' });
-    if (res.status === 401) { window.location.assign('/login'); return; }
-    if (!res.ok) throw new Error('request failed');
-    const d = await res.json();
-    const marriages = Array.isArray(d.marriages) ? d.marriages : [];
-    const marriageEvents = d.events && typeof d.events === 'object' ? d.events : {};
-    setState({ marriages, marriageEvents });
-  } catch {
-    setState({ error: 'Cannot load marriage bookings from the server.' });
-  }
-}
-
 export async function refreshMasses() {
   try {
     const res = await fetch('/api/staff/masses', { credentials: 'include' });
@@ -78,7 +64,7 @@ export async function refreshMasses() {
 export function useStaff() {
   const s = useSyncExternalStore(subscribe, () => state);
   useEffect(() => {
-    if (!started) { started = true; refreshStaff(); refreshBaptisms(); refreshMasses(); refreshMarriages(); }
+    if (!started) { started = true; refreshStaff(); refreshBaptisms(); refreshMasses(); }
   }, []);
   return s;
 }
@@ -234,19 +220,6 @@ export const actions = {
   approveMass: (id, s) => actM('masses', id, 'approve', sched(s), refreshMasses),
   rejectMass: (id, reason) => actM('masses', id, 'reject', { reason }, refreshMasses),
   completeMass: (id) => actM('masses', id, 'complete', {}, refreshMasses),
-
-  // marriage
-  verifyMarriagePayment: (id) => actM('marriages', id, 'verify-payment', {}, refreshMarriages),
-  rejectMarriagePayment: reasoned('Reason for rejecting the payment (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject-payment', { reason }, refreshMarriages)),
-  approveMarriage: (id, s) => actM('marriages', id, 'approve', sched(s), refreshMarriages),
-  rejectMarriage: reasoned('Reason for rejecting this booking (emailed to the requester):', (id, reason) => actM('marriages', id, 'reject', { reason }, refreshMarriages)),
-  holdMarriage: async (id) => {
-    const r = await askText('Reason for putting on hold (leave blank for no email):', { title: 'Put on hold', required: false });
-    if (r === null) return false; // cancelled
-    return actM('marriages', id, 'hold', { reason: r.trim() }, refreshMarriages);
-  },
-  resumeMarriage: (id) => actM('marriages', id, 'resume', {}, refreshMarriages),
-  completeMarriage: (id) => actM('marriages', id, 'complete', {}, refreshMarriages),
 
   // email
   retryEmail: async (id) => {
