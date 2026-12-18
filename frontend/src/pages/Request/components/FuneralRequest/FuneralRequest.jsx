@@ -14,7 +14,7 @@ const EMPTY = {
 };
 const PAY_EMPTY = { method: '', gcashNumber: '', gcashName: '', gcashRef: '', proof: null };
 const peso = (n) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-const phoneOk = (v) => /^(09|\+639)\d{9}$/.test(v.replace(/[\s-]/g, ''));
+const phoneOk = (v) => /^(09\d{9}|639\d{9})$/.test(v.replace(/[\s-]/g, ''));
 
 function Field({ label, hint, ...props }) {
   return (
