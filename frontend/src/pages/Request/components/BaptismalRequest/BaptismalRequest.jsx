@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FORMATS, PAYMENTS, PURPOSES, GCASH } from '../../../../data/certificates.js';
 import styles from './BaptismalRequest.module.css';
+import PrivacyConsent from '../PrivacyConsent.jsx';
 
 const STEPS = ['Format', 'Details', 'Payment', 'Done'];
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -175,10 +176,7 @@ export default function BaptismalRequest() {
             <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required />
           </fieldset>
 
-          <label className={styles.consent}>
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            <span>I agree that the parish may use these details to process this request. {/* TODO: final privacy notice wording */}</span>
-          </label>
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
 
           <div className={styles.actions}>
             <button type="button" className={styles.back} onClick={() => go(1)}>Back</button>
