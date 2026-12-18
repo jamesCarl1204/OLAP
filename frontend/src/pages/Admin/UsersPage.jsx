@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import Modal from '../Staff/components/Modal.jsx';
+import ApproveModal from './components/ApproveModal.jsx';
 import Badge from '../Staff/components/Badge.jsx';
 import { useApi } from '../Staff/data/useApi.js';
 import { fmtDateTime } from '../Staff/data/mock.js';
@@ -70,44 +71,17 @@ function PasswordModal({ user, onClose }) {
   );
 }
 
-function ApproveModal({ req, onClose, onSaved }) {
-  const [f, setF] = useState({ role: req.role_requested || 'staff', password: '' });
-  const [busy, setBusy] = useState(false);
-  const save = async () => {
-    if (busy) return;
-    setBusy(true);
-    const { ok } = await call('POST', `/api/admin/account-requests/${req.id}/approve`, f, 'Not approved');
-    setBusy(false);
-    if (ok) onSaved();
-  };
-  return (
-    <Modal title={`Approve · ${req.full_name}`} onClose={onClose}
-      footer={<>
-        <button type="button" className={styles.btnGhost} onClick={onClose}>Cancel</button>
-        <button type="button" className={styles.btn} disabled={busy || f.password.length < 8} onClick={save}><i className="fa-solid fa-circle-check" /> Create account</button>
-      </>}>
-      <div className={styles.formGrid} style={{ textAlign: 'left', gridTemplateColumns: '1fr' }}>
-        <p className={styles.note}>{req.email}{req.message ? ` · "${req.message}"` : ''}</p>
-        <label><span>Role</span>
-          <select className={styles.select} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
-            {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-          </select></label>
-        <label><span>Temporary password (at least 8 characters)</span>
-          <input className={styles.input} type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
-      </div>
-    </Modal>
-  );
-}
-
-function Users({ meId }) {
+function Users({ meId, startNew }) {
   const { data, error, loading, reload } = useApi('/api/admin/users');
   const [q, setQ] = useState('');
   const [role, setRole] = useState('');
-  const [modal, setModal] = useState(null); // { type: 'edit'|'new'|'pass', user }
+  const [status, setStatus] = useState('');
+  const [modal, setModal] = useState(startNew ? { type: 'new' } : null); // { type: 'edit'|'new'|'pass', user }
   const term = q.trim().toLowerCase();
 
   const rows = (data?.users || [])
     .filter((u) => !role || u.role === role)
+    .filter((u) => !status || (status === 'active') === !!u.is_active)
     .filter((u) => !term || `${u.full_name} ${u.email}`.toLowerCase().includes(term));
 
   const toggle = async (u) => {
@@ -127,6 +101,11 @@ function Users({ meId }) {
         <select className={styles.select} value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="">All roles</option>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+        </select>
+        <select className={styles.select} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
         </select>
         <button type="button" className={styles.btn} onClick={() => setModal({ type: 'new' })}><i className="fa-solid fa-user-plus" /> Create account</button>
       </div>
@@ -232,7 +211,7 @@ export default function UsersPage() {
           <button type="button" className={`${styles.tab} ${tab === 'requests' ? styles.on : ''}`} onClick={() => setParams({ tab: 'requests' })}>Account requests</button>
         </div>
       </div>
-      {tab === 'users' ? <Users meId={user?.id} /> : <Requests onChanged={refreshCount} />}
+      {tab === 'users' ? <Users meId={user?.id} startNew={params.get('new') === '1'} /> : <Requests onChanged={refreshCount} />}
     </>
   );
 }
