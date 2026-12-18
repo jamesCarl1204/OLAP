@@ -72,25 +72,25 @@ function mortuary(doc, W, r, priest) {
   fields(doc, [['WAKE DATE', fmt(r.wake_date)]]);
   fields(doc, [['BURIAL DATE', fmt(r.burial_date)]]);
   section(doc, W, 'CONTACT DETAILS');
-  fields(doc, [['KINATAWAN NG PAMILYA', r.contact_name]]);
-  fields(doc, [['RELASYON SA NAMATAY', r.contact_relation]]);
+  fields(doc, [['FAMILY REPRESENTATIVE', r.contact_name]]);
+  fields(doc, [['RELATIONSHIP TO DECEASED', r.contact_relation]]);
   fields(doc, [['CONTACT NUMBER', r.contact_phone], ['EMAIL', r.contact_email]]);
   fields(doc, [['ADDRESS', r.contact_address]]);
   doc.moveDown(0.6);
 
   para(doc, W, [['I, '], [r.contact_name, true], [' am '], [r.contact_age || '_____', true], [' years old and residing at '], [r.contact_address, true],
     [' hereby enter into this agreement with '], ['OUR LADY OF THE AIRWAYS PARISH', true], [' represented by the Parish Priest '], [priest, true], [' under the following terms:']]);
-  para(doc, W, [['1. That the remains of '], [r.deceased_name, true], [' will be held at the parish mortuary for '], ['OUR LADY OF THE AIRWAYS ', true], ['sa loob ng '], [String(r.wake_nights), true], [' nights.']]);
+  para(doc, W, [['1. That the remains of '], [r.deceased_name, true], [' will be held at the parish mortuary for '], ['for '], [String(r.wake_nights), true], [' nights.']]);
   para(doc, W, [['2. I agree to pay '], [`${totalInWords(rate) ? `${totalInWords(rate)} ` : ''}(Php ${rate.toLocaleString('en-PH')}) `, true], [' per night of the wake.']]);
   para(doc, W, [['3. I agree to pay the total amount of '], [`${totalInWords(total)} PESOS (PHP ${php(total)})`, true], [' before the wake begins.']]);
   para(doc, W, [['4. On the day of burial, I will settle the full amount due, including any remaining balance.']]);
   para(doc, W, [['5. '], ['I AM RESPONSIBLE', true], [' for ensuring compliance with the parish mortuary rules at the '], ['BISITA', true]]);
-  para(doc, W, [['a. The '], ['Bisita', true], [' must be respected as a place of prayer at all times.']], 18);
-  para(doc, W, [['b. All forms of gambling are prohibited inside the '], ['Bisita.', true]], 18);
-  para(doc, W, [['c. Eating, drinking, and smoking are prohibited inside the '], ['Bisita.', true]], 18);
-  para(doc, W, [['d. No item may be removed from the '], ['Bisita ', true], ['nang walang kapahintulutan ng namamamahala nito.']], 18);
+  para(doc, W, [['a. The '], ['Mortuary Hall', true], [' must be respected as a place of prayer at all times.']], 18);
+  para(doc, W, [['b. All forms of gambling are prohibited inside the '], ['Mortuary Hall.', true]], 18);
+  para(doc, W, [['c. Eating, drinking, and smoking are prohibited inside the '], ['Mortuary Hall.', true]], 18);
+  para(doc, W, [['d. No item may be removed from the '], ['Mortuary Hall ', true], ['nang walang kapahintulutan ng namamamahala nito.']], 18);
   para(doc, W, [['6. Keep the inside and outside of the mortuary clean every day. Do not rely on superstitions.']]);
-  para(doc, W, [['SIGNED BY THE PARTIES ', true], ['this agreement on the _______ ng _____________________.']]);
+  para(doc, W, [['SIGNED BY THE PARTIES ', true], ['this agreement on the _______ day of _____________________.']]);
 
   doc.moveDown(2);
   const y = doc.y;
@@ -98,12 +98,12 @@ function mortuary(doc, W, r, priest) {
   doc.moveTo(L + W - 190, y).lineTo(L + W, y).stroke();
   doc.font('Helvetica-Bold').fontSize(9.5)
     .text('OUR LADY OF THE AIRWAYS PARISH', L, y + 4, { width: 190, align: 'center' })
-    .text('KINATAWAN NG PAMILYA', L + W - 190, y + 4, { width: 190, align: 'center' });
+    .text('FAMILY REPRESENTATIVE', L + W - 190, y + 4, { width: 190, align: 'center' });
   doc.x = L;
   doc.y = y + 30;
   doc.font('Helvetica-Bold').fontSize(10.5).text('ADDITIONAL TERMS', L, doc.y, { width: W });
   doc.font('Helvetica').fontSize(10).text(
-    'Kung sakali at am problema sa pagbabayad ng pagbuburol, makipagkita agad sa pari ng parokya (Parish Priest) bago pa man magburol. '
+    'If you experience any difficulty paying for the wake, please speak with the Parish Priest before the wake begins. '
     + 'Electricity costs are high. The parish may make reasonable adjustments to electricity usage.',
     L, doc.y + 2, { width: W, align: 'justify' });
 }
