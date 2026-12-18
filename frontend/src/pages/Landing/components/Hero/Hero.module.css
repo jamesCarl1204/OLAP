@@ -164,7 +164,7 @@
     --padx: clamp(1.25rem, 6vw, 3rem);
     font-size: 1rem;
     padding: 0 var(--padx);
-    /* space para sa image sa ilalim, sumusukat sa lapad ng screen */
+    /* space for the image below, sized relative to the screen width */
     padding-bottom: calc(100vw * 0.62);
   }
   .content { max-width: 34em; }
