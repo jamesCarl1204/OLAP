@@ -7,7 +7,7 @@ export const STATUS_LABEL = {
 };
 export const SACRAMENT_KEYS = ['baptism', 'confirmation', 'communion', 'confession', 'marriage', 'extreme_unction'];
 
-// KASUNDUAN item 2. Keep in sync with MORTUARY_RATE in frontend/src/data/certificates.js
+// Mortuary Service Agreement item 2. Keep in sync with MORTUARY_RATE in frontend/src/data/certificates.js
 export const MORTUARY_RATE = 5000;
 export const MORTUARY_MAX_NIGHTS = 14;
 
@@ -19,10 +19,10 @@ export const payStatusOf = (r) => {
   return r.pay_method === 'gcash' && r.proof_file_id ? 'for_verification' : 'unpaid';
 };
 
-// Amount in words for the service agreement (key = thousands). Covers 1 to 14 nights.
+// Amount in English words for the service agreement (key = thousands). Covers 1 to 14 nights.
 const THOUSANDS = {
-  5: 'LIMANG', 10: 'SAMPUNG', 15: 'LABINLIMANG', 20: 'DALAWAMPUNG', 25: "DALAWAMPU'T LIMANG",
-  30: 'TATLUMPUNG', 35: "TATLUMPU'T LIMANG", 40: 'APATNAPUNG', 45: "APATNAPU'T LIMANG",
-  50: 'LIMAMPUNG', 55: "LIMAMPU'T LIMANG", 60: 'ANIMNAPUNG', 65: "ANIMNAPU'T LIMANG", 70: 'PITUMPUNG',
+  5: 'FIVE THOUSAND', 10: 'TEN THOUSAND', 15: 'FIFTEEN THOUSAND', 20: 'TWENTY THOUSAND', 25: 'TWENTY-FIVE THOUSAND',
+  30: 'THIRTY THOUSAND', 35: 'THIRTY-FIVE THOUSAND', 40: 'FORTY THOUSAND', 45: 'FORTY-FIVE THOUSAND',
+  50: 'FIFTY THOUSAND', 55: 'FIFTY-FIVE THOUSAND', 60: 'SIXTY THOUSAND', 65: 'SIXTY-FIVE THOUSAND', 70: 'SEVENTY THOUSAND',
 };
 export const totalInWords = (total) => (THOUSANDS[total / 1000] ? `${THOUSANDS[total / 1000]} LIBO` : '');
