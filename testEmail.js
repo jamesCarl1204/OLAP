@@ -10,7 +10,7 @@ const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     sender: { name: process.env.MAIL_FROM_NAME, email: process.env.MAIL_FROM_EMAIL },
     to: [{ email: to }],
     subject: 'OLAP test email',
-    textContent: 'Kung natanggap mo ito, gumagana ang Brevo.',
+    textContent: 'If you received this message, Brevo is working.',
   }),
 });
 console.log(res.status, await res.text());
