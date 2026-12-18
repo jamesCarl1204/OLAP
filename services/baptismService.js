@@ -61,6 +61,10 @@ export async function submitBaptismRegistration(body, files) {
     bad(`Only children below ${type.max_age} years old can be baptized on this schedule.`);
   if (!data.father || !data.fatherPob || !data.mother || !data.motherPob) bad("Complete the parents' names and places of birth.");
   if (!data.marriageKind) bad('Select the parents’ marriage situation.');
+  if (!['true', 'false'].includes(b.marriedLegally) || !['true', 'false'].includes(b.lateBirthReg))
+    bad('Answer both Yes/No questions about the parents’ legal marriage and the child’s birth registration.');
+  if (data.marriageKind === 'not_married' && data.marriedLegally)
+    bad('The parents’ marriage status cannot be Yes when Not Married is selected.');
   if (data.marriageKind !== 'not_married' && !data.venue) bad('Enter the name and place of the church or venue where the parents married.');
   if (!data.address || !data.parentName) bad('Complete the parents’ address and parent name.');
   if (!EMAIL.test(data.email)) bad('Enter a valid email address.');
