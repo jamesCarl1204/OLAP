@@ -19,7 +19,7 @@ export const payStatusOf = (r) => {
   return r.pay_method === 'gcash' && r.proof_file_id ? 'for_verification' : 'unpaid';
 };
 
-// Amount in Filipino words for the Kasunduan (key = thousands). Covers 1 to 14 nights.
+// Amount in words for the service agreement (key = thousands). Covers 1 to 14 nights.
 const THOUSANDS = {
   5: 'LIMANG', 10: 'SAMPUNG', 15: 'LABINLIMANG', 20: 'DALAWAMPUNG', 25: "DALAWAMPU'T LIMANG",
   30: 'TATLUMPUNG', 35: "TATLUMPU'T LIMANG", 40: 'APATNAPUNG', 45: "APATNAPU'T LIMANG",
