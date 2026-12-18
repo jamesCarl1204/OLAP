@@ -57,8 +57,8 @@ function parseMortuary(b, rate) {
   if (!d.deceased_age || !d.deceased_religion) bad('Enter the age and religion of the deceased.');
   if (!d.contact_relation || !d.contact_age) bad("Enter the representative's relationship to the deceased and age.");
   if (!Number.isInteger(nights) || nights < 1 || nights > MORTUARY_MAX_NIGHTS) bad(`Number of nights must be 1 to ${MORTUARY_MAX_NIGHTS}.`);
-  if (!validDate(d.wake_date) || d.wake_date < d.death_date) bad('Enter a valid date of pagbuburol.');
-  if (!validDate(d.burial_date) || d.burial_date < d.wake_date || d.burial_date < localToday()) bad('Enter a valid date of paglilibing.');
+  if (!validDate(d.wake_date) || d.wake_date < d.death_date) bad('Enter a valid wake date.');
+  if (!validDate(d.burial_date) || d.burial_date < d.wake_date || d.burial_date < localToday()) bad('Enter a valid burial date.');
   return d;
 }
 const PARSERS = { burial: parseBurial, mortuary: parseMortuary };
