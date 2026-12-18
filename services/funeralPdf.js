@@ -64,13 +64,13 @@ function mortuary(doc, W, r, priest) {
   const total = Number(r.fee_total);
   const rate = Number(r.wake_nights) ? total / Number(r.wake_nights) : 0;
 
-  fields(doc, [['PANGALAN NG NAMATAY', r.deceased_name]]);
-  fields(doc, [['GULANG AT RELIHIYON', [r.deceased_age, r.deceased_religion].filter(Boolean).join(' / ')]]);
-  fields(doc, [['ANAK / ASAWA NI', r.family_of]]);
-  fields(doc, [['SANHI NG KAMATAYAN', r.death_cause]]);
-  fields(doc, [['PETSA NG KAMATAYAN', fmt(r.death_date)]]);
-  fields(doc, [['PETSA NG PAGBUBUROL', fmt(r.wake_date)]]);
-  fields(doc, [['PETSA NG PAGLILIBING', fmt(r.burial_date)]]);
+  fields(doc, [['NAME OF DECEASED', r.deceased_name]]);
+  fields(doc, [['AGE AND RELIGION', [r.deceased_age, r.deceased_religion].filter(Boolean).join(' / ')]]);
+  fields(doc, [['CHILD / SPOUSE OF', r.family_of]]);
+  fields(doc, [['CAUSE OF DEATH', r.death_cause]]);
+  fields(doc, [['DATE OF DEATH', fmt(r.death_date)]]);
+  fields(doc, [['WAKE DATE', fmt(r.wake_date)]]);
+  fields(doc, [['BURIAL DATE', fmt(r.burial_date)]]);
   section(doc, W, 'CONTACT DETAILS');
   fields(doc, [['KINATAWAN NG PAMILYA', r.contact_name]]);
   fields(doc, [['RELASYON SA NAMATAY', r.contact_relation]]);
@@ -78,19 +78,19 @@ function mortuary(doc, W, r, priest) {
   fields(doc, [['ADDRESS', r.contact_address]]);
   doc.moveDown(0.6);
 
-  para(doc, W, [['Ako si, '], [r.contact_name, true], [' may '], [r.contact_age || '_____', true], [' taong gulang at naninirahan sa '], [r.contact_address, true],
-    [' at nakikipagkasundo sa '], ['OUR LADY OF THE AIRWAYS PARISH', true], [' na kinakatawan ng Pari ng Parokya (Parish Priest) '], [priest, true], [' sa mga sumusunod:']]);
-  para(doc, W, [['1. Na ang bangkay ni '], [r.deceased_name, true], [' ay ibuburol sa bisita pagbuburol ng '], ['OUR LADY OF THE AIRWAYS ', true], ['sa loob ng '], [String(r.wake_nights), true], [' gabi.']]);
-  para(doc, W, [['2. Na pumapayag ako sa halagang '], [`${totalInWords(rate) ? `${totalInWords(rate)} ` : ''}(Php ${rate.toLocaleString('en-PH')}) `, true], ['na ibabayad sa bawat gabi ng pagbuburol.']]);
-  para(doc, W, [['3. Na aking babayaran ang kabuuang halagang '], [`${totalInWords(total)} PISO (Php ${php(total)})`, true], [' bago magburol.']]);
-  para(doc, W, [['4. Na sa araw ng paglilibing, ibibigay ko ang kabuuan ng halagang dapat bayaran, ang kulang sa naibigay na.']]);
-  para(doc, W, [['5. '], ['NA PANANAGUTAN KO', true], [' ang pagpapasunod sa mga patakarang pamparokya tungkol sa pagbuburol sa '], ['BISITA', true]]);
-  para(doc, W, [['a. Sa lahat ng oras ay igagalang ang '], ['Bisita', true], [' bilang bahay dalanginan.']], 18);
-  para(doc, W, [['b. Bawal ang lahat ng uri ng pagsusugal sa loob ng '], ['Bisita.', true]], 18);
-  para(doc, W, [['c. Bawal kumain, uminom o manigarilyo sa loob ng '], ['Bisita.', true]], 18);
-  para(doc, W, [['d. Bawal ang paglalabas ng anumang gamit mula sa loob ng '], ['Bisita ', true], ['nang walang kapahintulutan ng namamamahala nito.']], 18);
-  para(doc, W, [['6. Panatilihing malinis araw-araw ang loob at labas ng bisita ng pagbuburol. Huwag tayong maniwala sa pamahiin.']]);
-  para(doc, W, [['NILAGDAAN NAMIN ', true], ['ang kasunduan ito ngayong ika _______ ng _____________________.']]);
+  para(doc, W, [['I, '], [r.contact_name, true], [' am '], [r.contact_age || '_____', true], [' years old and residing at '], [r.contact_address, true],
+    [' hereby enter into this agreement with '], ['OUR LADY OF THE AIRWAYS PARISH', true], [' represented by the Parish Priest '], [priest, true], [' under the following terms:']]);
+  para(doc, W, [['1. That the remains of '], [r.deceased_name, true], [' will be held at the parish mortuary for '], ['OUR LADY OF THE AIRWAYS ', true], ['sa loob ng '], [String(r.wake_nights), true], [' nights.']]);
+  para(doc, W, [['2. I agree to pay '], [`${totalInWords(rate) ? `${totalInWords(rate)} ` : ''}(Php ${rate.toLocaleString('en-PH')}) `, true], [' per night of the wake.']]);
+  para(doc, W, [['3. I agree to pay the total amount of '], [`${totalInWords(total)} PESOS (PHP ${php(total)})`, true], [' before the wake begins.']]);
+  para(doc, W, [['4. On the day of burial, I will settle the full amount due, including any remaining balance.']]);
+  para(doc, W, [['5. '], ['I AM RESPONSIBLE', true], [' for ensuring compliance with the parish mortuary rules at the '], ['BISITA', true]]);
+  para(doc, W, [['a. The '], ['Bisita', true], [' must be respected as a place of prayer at all times.']], 18);
+  para(doc, W, [['b. All forms of gambling are prohibited inside the '], ['Bisita.', true]], 18);
+  para(doc, W, [['c. Eating, drinking, and smoking are prohibited inside the '], ['Bisita.', true]], 18);
+  para(doc, W, [['d. No item may be removed from the '], ['Bisita ', true], ['nang walang kapahintulutan ng namamamahala nito.']], 18);
+  para(doc, W, [['6. Keep the inside and outside of the mortuary clean every day. Do not rely on superstitions.']]);
+  para(doc, W, [['SIGNED BY THE PARTIES ', true], ['this agreement on the _______ ng _____________________.']]);
 
   doc.moveDown(2);
   const y = doc.y;
@@ -101,10 +101,10 @@ function mortuary(doc, W, r, priest) {
     .text('KINATAWAN NG PAMILYA', L + W - 190, y + 4, { width: 190, align: 'center' });
   doc.x = L;
   doc.y = y + 30;
-  doc.font('Helvetica-Bold').fontSize(10.5).text('KARAGDAGANG SALITA', L, doc.y, { width: W });
+  doc.font('Helvetica-Bold').fontSize(10.5).text('ADDITIONAL TERMS', L, doc.y, { width: W });
   doc.font('Helvetica').fontSize(10).text(
-    'Kung sakali at may problema sa pagbabayad ng pagbuburol, makipagkita agad sa pari ng parokya (Parish Priest) bago pa man magburol. '
-    + 'Ang gastos sa kuryente ay masyadong malaki. Magkakaroon ng kaunting pag-aayos sa pag-ubos ng kuryente.',
+    'Kung sakali at am problema sa pagbabayad ng pagbuburol, makipagkita agad sa pari ng parokya (Parish Priest) bago pa man magburol. '
+    + 'Electricity costs are high. The parish may make reasonable adjustments to electricity usage.',
     L, doc.y + 2, { width: W, align: 'justify' });
 }
 
@@ -117,7 +117,7 @@ export function buildFuneralFormPdf(r, priest) {
     doc.on('error', reject);
     const W = doc.page.width - 112;
 
-    header(doc, W, r.service === 'burial' ? 'BURIAL FORM' : 'KASUNDUAN SA PAGBUBUROL');
+    header(doc, W, r.service === 'burial' ? 'BURIAL FORM' : 'MORTUARY SERVICE AGREEMENT');
     doc.font('Helvetica-Bold').fontSize(10).text(`Reference No.: ${r.reference_no}`, L, doc.y - 8, { width: W, align: 'right' });
     doc.moveDown(0.3);
     (r.service === 'burial' ? burial : mortuary)(doc, W, r, priest);
