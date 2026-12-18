@@ -39,13 +39,13 @@ export const NO_RECORD_TYPES = {
 
 };
 // TODO: fees for No Record certificates are not set yet. Sample amount only.
-export const NO_RECORD_FEE = 100;
+export let NO_RECORD_FEE = 100;
 
 // TODO: replace with the parish's official GCash details (ideally from an API / config, not hardcoded)
 export const GCASH = { number: '[parish official GCash number]', name: '[parish official account name]' };
 
 // ---- Baptism Registration (per the draft process doc; confirm with the parish) ----
-export const EXTRA_SPONSOR_FEE = 100;
+export let EXTRA_SPONSOR_FEE = 100;
 // weekdays: 0 = Sunday ... 6 = Saturday. freeSponsors = number of sponsors included in the base fee.
 export const BAPTISM_TYPES = [
   { id: 'special', title: 'Special Baptism', days: 'Tuesday to Saturday', weekdays: [2, 3, 4, 5, 6],
@@ -92,7 +92,7 @@ export const MASS_TYPES = [
 ];
 
 // TODO: Mass times and the offering amount must come from the parish. Placeholders only.
-export const MASS_TIMES = ['[Mass time 1]', '[Mass time 2]', '[Mass time 3]'];
+export let MASS_TIMES = ['[Mass time 1]', '[Mass time 2]', '[Mass time 3]'];
 export const MASS_OFFERING_NOTE = 'The offering amount is set by the parish.';
 
 // ---- Marriage Booking (per parish info; confirm times with the parish) ----
@@ -122,7 +122,7 @@ export function marriageMinDate() {
 }
 
 // ---- Burial & Mortuary Services ----
-export const MORTUARY_RATE = 5000;       // keep in sync with utils/funeral.js (server decides the real fee)
+export let MORTUARY_RATE = 5000;       // keep in sync with utils/funeral.js (server decides the real fee)
 export const MORTUARY_MAX_NIGHTS = 14;
 export const SACRAMENTS = [
   { key: 'baptism', label: 'Baptism' }, { key: 'confirmation', label: 'Confirmation' },
@@ -133,3 +133,40 @@ export const FUNERAL_SERVICES = {
   burial: { title: 'Burial Service', formName: 'Burial Form' },
   mortuary: { title: 'Mortuary Service (Pagbuburol)', formName: 'Kasunduan sa Pagbuburol' },
 };
+
+// ---- Dynamic configuration from Admin Settings ----
+export let PRIVACY_NOTICE = '';
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const money = (n) => `₱${Number(n).toLocaleString('en-PH')}`;
+function daysLabel(w) {
+  const d = [...w].sort();
+  if (d.length === 1) return DAY_NAMES[d[0]];
+  const run = d.every((x, i) => i === 0 || x === d[i - 1] + 1);
+  return run ? `${DAY_NAMES[d[0]]} to ${DAY_NAMES[d.at(-1)]}` : d.map((x) => DAY_NAMES[x]).join(', ');
+}
+
+// Called before the app renders (see main.jsx).
+export function applyConfig(c) {
+  if (!c) return;
+  const f = c.fees || {};
+  if (f.fee_baptismal != null) FORMATS.forEach((x) => { x.fee = f.fee_baptismal; });
+  CONFIRMATION_PURPOSES.forEach((p) => {
+    if (p.id === 'records' && f.fee_confirmation_records != null) p.fee = f.fee_confirmation_records;
+    if (p.id === 'marriage' && f.fee_confirmation_marriage != null) p.fee = f.fee_confirmation_marriage;
+  });
+  if (f.fee_no_record != null) NO_RECORD_FEE = f.fee_no_record;
+  if (f.fee_extra_sponsor != null) EXTRA_SPONSOR_FEE = f.fee_extra_sponsor;
+  if (f.fee_mortuary_night != null) MORTUARY_RATE = f.fee_mortuary_night;
+
+  for (const t of c.baptismTypes || []) {
+    const bt = BAPTISM_TYPES.find((x) => x.id === t.id);
+    if (!bt) continue;
+    Object.assign(bt, { base: t.base, stipend: t.stipend, weekdays: t.weekdays, times: t.times, days: daysLabel(t.weekdays) });
+    if (bt.id === 'common-sat') bt.note = `${money(t.base)} first pair of sponsors + ${money(t.stipend)} priest's stipend.`;
+  }
+  if (c.massTimes?.length) MASS_TIMES = c.massTimes;
+  if (c.gcash?.number) GCASH.number = c.gcash.number;
+  if (c.gcash?.name) GCASH.name = c.gcash.name;
+  PRIVACY_NOTICE = c.privacy || '';
+}
