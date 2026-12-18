@@ -53,8 +53,8 @@ export default function FuneralRequest({ service }) {
     } else {
       const n = Number(form.nights);
       if (!Number.isInteger(n) || n < 1 || n > MORTUARY_MAX_NIGHTS) return setError(`Number of nights must be 1 to ${MORTUARY_MAX_NIGHTS}.`);
-      if (form.wakeDate < form.deathDate) return setError('Petsa ng pagbuburol cannot be earlier than the date of death.');
-      if (form.burialDate < form.wakeDate) return setError('Petsa ng paglilibing cannot be earlier than the pagbuburol.');
+      if (form.wakeDate < form.deathDate) return setError('The wake date cannot be earlier than the date of death.');
+      if (form.burialDate < form.wakeDate) return setError('The burial date cannot be earlier than the wake date.');
     }
     if (!phoneOk(form.phone)) return setError('Enter a valid mobile number, e.g. 0917 123 4567.');
     if (!form.consent) return setError('Please agree to the data privacy notice to continue.');
@@ -186,38 +186,38 @@ export default function FuneralRequest({ service }) {
 
       {step === 1 && !burial && (
         <form className={base.stack} onSubmit={submitForm}>
-          <p className={base.note}>This follows the OLAP Kasunduan sa Pagbuburol. Walang Death Certificate na kailangan sa serbisyong ito.</p>
+          <p className={base.note}>This follows the OLAP Mortuary Service Agreement. A Death Certificate is not required for this service.</p>
           <fieldset>
-            <legend>Namatay</legend>
-            <Field label="Pangalan ng namatay" name="deceasedName" value={form.deceasedName} onChange={setUpper} required autoComplete="off" />
+            <legend>Deceased Information</legend>
+            <Field label="Name of deceased" name="deceasedName" value={form.deceasedName} onChange={setUpper} required autoComplete="off" />
             <div className={base.row2}>
-              <Field label="Gulang" name="age" value={form.age} onChange={setText} inputMode="numeric" required />
-              <Field label="Relihiyon" name="religion" value={form.religion} onChange={setUpper} required />
+              <Field label="Age" name="age" value={form.age} onChange={setText} inputMode="numeric" required />
+              <Field label="Religion" name="religion" value={form.religion} onChange={setUpper} required />
             </div>
-            <Field label="Anak / Asawa ni" name="familyOf" value={form.familyOf} onChange={setUpper} required />
-            <Field label="Sanhi ng kamatayan" name="cause" value={form.cause} onChange={setUpper} required />
-            <Field label="Petsa ng kamatayan" type="date" name="deathDate" value={form.deathDate} onChange={setText} max={TODAY} required />
+            <Field label="Child / Spouse of" name="familyOf" value={form.familyOf} onChange={setUpper} required />
+            <Field label="Cause of death" name="cause" value={form.cause} onChange={setUpper} required />
+            <Field label="Date of death" type="date" name="deathDate" value={form.deathDate} onChange={setText} max={TODAY} required />
           </fieldset>
 
           <fieldset>
-            <legend>Pagbuburol at Paglilibing</legend>
+            <legend>Wake and Burial Details</legend>
             <div className={base.row2}>
-              <Field label="Petsa ng pagbuburol" type="date" name="wakeDate" value={form.wakeDate} onChange={setText} required />
-              <Field label="Ilang gabi" type="number" name="nights" min="1" max={MORTUARY_MAX_NIGHTS} value={form.nights} onChange={setText} required />
+              <Field label="Wake date" type="date" name="wakeDate" value={form.wakeDate} onChange={setText} required />
+              <Field label="Number of nights" type="number" name="nights" min="1" max={MORTUARY_MAX_NIGHTS} value={form.nights} onChange={setText} required />
             </div>
-            <Field label="Petsa ng paglilibing" type="date" name="burialDate" value={form.burialDate} onChange={setText} min={TODAY} required />
+            <Field label="Burial date" type="date" name="burialDate" value={form.burialDate} onChange={setText} min={TODAY} required />
             <div className={base.summary} style={{ gridTemplateColumns: '1fr 1fr' }}>
-              <div><small>Bayad bawat gabi</small><strong>{peso(MORTUARY_RATE)}</strong></div>
-              <div><small>Kabuuang halaga</small><strong>{peso(fee)}</strong></div>
+              <div><small>Fee per night</small><strong>{peso(MORTUARY_RATE)}</strong></div>
+              <div><small>Total amount</small><strong>{peso(fee)}</strong></div>
             </div>
           </fieldset>
 
           <fieldset>
             <legend>Contact Details</legend>
-            <Field label="Kinatawan ng pamilya" name="contactName" value={form.contactName} onChange={setUpper} required />
+            <Field label="Family representative" name="contactName" value={form.contactName} onChange={setUpper} required />
             <div className={base.row2}>
-              <Field label="Relasyon sa namatay" name="relation" value={form.relation} onChange={setUpper} required />
-              <Field label="Gulang ng kinatawan" name="contactAge" value={form.contactAge} onChange={setText} inputMode="numeric" required />
+              <Field label="Relationship to deceased" name="relation" value={form.relation} onChange={setUpper} required />
+              <Field label="Representative's age" name="contactAge" value={form.contactAge} onChange={setText} inputMode="numeric" required />
             </div>
             <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Used for contact purposes only." />
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
