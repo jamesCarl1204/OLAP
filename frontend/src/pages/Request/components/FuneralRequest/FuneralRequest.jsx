@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FUNERAL_SERVICES, SACRAMENTS, MORTUARY_RATE, MORTUARY_MAX_NIGHTS, GCASH } from '../../../../data/certificates.js';
 import base from '../BaptismalRequest/BaptismalRequest.module.css';
+import PrivacyConsent from '../PrivacyConsent.jsx';
 
 const STEPS = ['Form', 'Payment', 'Done'];
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -175,10 +176,7 @@ export default function FuneralRequest({ service }) {
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
           </fieldset>
 
-          <label className={base.consent}>
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            <span>I agree that the parish may use these details to process this request.</span>
-          </label>
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
           <div className={base.actions}>
             <Link to="/" className={base.back}>Cancel</Link>
             <button type="submit" className={base.primary}>Continue</button>
@@ -226,10 +224,7 @@ export default function FuneralRequest({ service }) {
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
           </fieldset>
 
-          <label className={base.consent}>
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            <span>I agree that the parish may use these details to process this request and I accept the terms of the Kasunduan (printed copy to be signed at the Parish Office).</span>
-          </label>
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} additionalText="I also accept the terms of the Kasunduan (printed copy to be signed at the Parish Office)." />
           <div className={base.actions}>
             <Link to="/" className={base.back}>Cancel</Link>
             <button type="submit" className={base.primary}>Continue</button>
