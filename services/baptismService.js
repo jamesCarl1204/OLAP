@@ -79,7 +79,7 @@ export async function submitBaptismRegistration(body, files) {
     .map((s) => ({ full_name: upper(s?.name), address: upper(s?.address, 500) }))
     .filter((s) => s.full_name || s.address);
   if (sponsors.length < 2 || sponsors.slice(0, 2).some((s) => !s.full_name || !s.address))
-    bad('Enter the name and address of at least one pair of sponsors (Ninong and Ninang).');
+    bad('Enter the name and address of at least one pair of sponsors (Godfather and Godmother).');
   if (sponsors.some((s) => !s.full_name || !s.address)) bad('Complete the name and address of every sponsor.');
 
   // ---- requirements ----
