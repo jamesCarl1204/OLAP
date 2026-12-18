@@ -309,7 +309,7 @@ export default function BaptismRegistration() {
             <div className={own.question}>
               <p>Are the parents legally married?</p>
               <div className={base.radios}>
-                <label><input type="radio" name="marriedLegally" checked={form.marriedLegally === true} onChange={() => setForm({ ...form, marriedLegally: true })} required /> Yes</label>
+                <label><input type="radio" name="marriedLegally" checked={form.marriedLegally === true} onChange={() => setForm({ ...form, marriedLegally: true })} disabled={form.marriageKind === 'Not Married'} required /> Yes</label>
                 <label><input type="radio" name="marriedLegally" checked={form.marriedLegally === false} onChange={() => setForm({ ...form, marriedLegally: false })} required /> No</label>
               </div>
               {form.marriedLegally === true && <p className={own.requirement}>Please submit a copy of the parents’ Marriage Contract.</p>}
