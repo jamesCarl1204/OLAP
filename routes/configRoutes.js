@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { publicConfig } from '../services/settingsService.js';
+import { publicConfig } from '../services/settingService.js';
 
 const router = Router();
 router.get('/', async (_req, res) => {

@@ -4,7 +4,7 @@ import { summary } from '../models/reportModel.js';
 import { retryEmail } from '../models/staffModuleModel.js';
 import { HttpError } from './certificateWorkflow.js';
 import { processOutbox } from './emailService.js';
-import { clearSettingsCache, getAll, num, lines, sessionMinutes } from './settingsService.js';
+import { clearSettingsCache, getAll, num, lines, sessionMinutes } from './settingService.js';
 import { text, validDate, EMAIL } from '../utils/validate.js';
 import { logActivity } from '../utils/activityLog.js';
 import { PERMISSIONS, effective } from '../utils/permissions.js';

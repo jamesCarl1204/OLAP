@@ -8,7 +8,7 @@ import { insertFile } from '../models/certificateModel.js';
 import * as M from '../models/funeralModel.js';
 import { notify, flush } from './funeralNotify.js';
 import { FINAL, MORTUARY_RATE, MORTUARY_MAX_NIGHTS, SACRAMENT_KEYS, payStatusOf } from '../utils/funeral.js';
-import { getFees } from './settingsService.js';
+import { getFees } from './settingService.js';
 
 // ---------- public: parse the two forms ----------
 function common(b) {
@@ -22,7 +22,7 @@ function common(b) {
   if (!d.deceased_name || !d.family_of || !d.death_cause) bad('Complete the name of the deceased, the family information, and the cause of death.');
   if (!validDate(d.death_date) || d.death_date > localToday()) bad('Enter a valid date of death.');
   if (!d.contact_name || !d.contact_address) bad('Complete the name and address of the family representative.');
-  if (!PHONE.test(d.contact_phone.replace(/[\s-]/g, ''))) bad('Enter a valid mobile number, e.g. 0917 123 4567.');
+  if (!PHONE.test(d.contact_phone.replace(/[\\s-]/g, ''))) bad('Enter a valid mobile number, e.g. 0917 123 4567.');
   if (!EMAIL.test(d.contact_email)) bad('Enter a valid email address. Notifications are sent here.');
   if (b.consent !== 'true') bad('Please agree to the data privacy notice to continue.');
   return d;
@@ -73,7 +73,7 @@ function parsePayment(b, file) {
     if (file) { // proof is optional here: the requester may upload it later
       payment.sender_number = text(b.gcashNumber, 30);
       payment.sender_name = upper(b.gcashName);
-      if (!PHONE.test(payment.sender_number.replace(/[\s-]/g, ''))) bad("Enter the sender's GCash number.");
+      if (!PHONE.test(payment.sender_number.replace(/[\\s-]/g, ''))) bad("Enter the sender's GCash number.");
       if (!payment.sender_name) bad("Enter the sender's account name.");
       kind = sniff(file.buffer);
       if (!kind) bad('Proof of payment must be a JPG, PNG, or PDF file.');
@@ -110,7 +110,7 @@ export async function uploadFuneralProof(ref, token, b, file) {
   if (!kind) bad('Proof of payment must be a JPG, PNG, or PDF file.');
   const number = text(b.gcashNumber, 30);
   const name = upper(b.gcashName);
-  if (!PHONE.test(number.replace(/[\s-]/g, ''))) bad("Enter the sender's GCash number.");
+  if (!PHONE.test(number.replace(/[\\s-]/g, ''))) bad("Enter the sender's GCash number.");
   if (!name) bad("Enter the sender's account name.");
 
   const row = await M.findByRef(text(ref, 30), text(token, 40));

@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { findByEmail, touchLastLogin } from '../models/staffModel.js';
-import { sessionMinutes } from './settingsService.js';
+import { sessionMinutes } from './settingService.js';
 
 export const COOKIE = 'olap_token';
 export const cookieOpts = (remember) => ({

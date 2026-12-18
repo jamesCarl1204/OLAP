@@ -4,7 +4,7 @@ import { HttpError } from './certificateWorkflow.js';
 import { ymd } from '../utils/format.js';
 import { validDate, localToday } from '../utils/validate.js';
 
-const LABEL = { certificates: 'Certificate requests', baptisms: 'Baptisms', masses: 'Mass Intentions', marriages: 'Marriage Bookings', unerals: 'Burial & Mortuary' };
+const LABEL = { certificates: 'Certificate requests', baptisms: 'Baptisms', masses: 'Mass Intentions', marriages: 'Marriage Bookings', funerals: 'Burial & Mortuary' };
 const PENDING = { certificates: ['submitted', 'payment_check', 'record_check'], baptisms: ['pending'], masses: ['pending'], marriages: ['pending'],funerals: ['submitted', 'for_physical_submission', 'under_verification', 'processing', 'pending_payment']};
 const DONE = { certificates: ['ready', 'released', 'sent'], baptisms: ['approved', 'completed'], masses: ['approved', 'completed'], marriages: ['approved', 'completed'],  funerals: ['confirmed', 'completed']};
 const sum = (o, keys) => keys.reduce((t, k) => t + (o?.[k] || 0), 0);
