@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MASS_TYPES, MASS_TIMES, MASS_OFFERING_NOTE, GCASH } from '../../../../data/certificates.js';
 import base from '../BaptismalRequest/BaptismalRequest.module.css';
 import own from './MassIntention.module.css';
+import PrivacyConsent from '../PrivacyConsent.jsx';
 const STEPS = ['Details', 'Type', 'Schedule', 'Payment', 'Done'];
 const TODAY = new Date().toISOString().slice(0, 10);
 const EMPTY = { requestor: '', phone: '', email: '', prayedFor: '', special: '', consent: false };
@@ -150,10 +151,7 @@ export default function MassIntention() {
             <p className={base.note}>The type of Mass Intention, preferred date, and Mass time are chosen on the next screens.</p>
           </fieldset>
 
-          <label className={base.consent}>
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            <span>I agree that the parish may use these details to process this request. {/* TODO: final privacy notice wording */}</span>
-          </label>
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
 
           <div className={base.actions}>
             <Link to="/" className={base.back}>Cancel</Link>
