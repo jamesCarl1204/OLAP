@@ -47,6 +47,27 @@ export default function RolesPage() {
       <p className={styles.note} style={{ marginTop: '1rem' }}>
         Changes are saved immediately and recorded in the Activity Logs. A permission only takes effect on routes that use <b>requirePermission()</b>.
       </p>
+
+      <div className={styles.card} style={{ marginTop: '1.25rem' }}>
+        <h2><i className="fa-solid fa-lock" /> Page access by role</h2>
+        <div className={styles.tableWrap} style={{ boxShadow: 'none' }}>
+          <table className={styles.table}>
+            <thead><tr><th>Area</th><th>Admin</th><th>Staff</th><th>Parish Priest</th></tr></thead>
+            <tbody>
+              {[
+                ['Admin panel: Users, Roles, Settings, Logs, Reports, Email Outbox', true, false, false],
+                ['Staff portal: Requests, Payments, Certificates, Records, Funerals, Announcements', false, true, false],
+                ['Priest portal: Approvals, Requests, Reports, Profile', false, false, true],
+              ].map(([a, ...v]) => (
+                <tr key={a}><td style={{ whiteSpace: 'normal' }}>{a}</td>{v.map((x, i) => <td key={i}>{x ? '✔' : '—'}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note} style={{ marginTop: '0.75rem' }}>
+          Enforced sa UI (ProtectedRoute) at sa server (requireRole), kaya hindi mabubuksan kahit i-type ang URL.
+        </p>
+      </div>
     </>
   );
 }
