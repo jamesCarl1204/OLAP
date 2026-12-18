@@ -21,11 +21,11 @@ export const markSent = (id) =>
      WHERE id = ?`,
     [id]);
 
-export const markFailed = (id, error) =>
+export const markFailed = (id, error, permanent = false) =>
   pool.query(
     `UPDATE email_outbox
-     SET status = IF(attempts + 1 >= ?, 'failed', 'queued'),
+     SET status = IF(? OR attempts + 1 >= ?, 'failed', 'queued'),
          attempts = attempts + 1,
          last_error = ?
      WHERE id = ?`,
-    [MAX_ATTEMPTS, String(error).slice(0, 500), id]);
+    [permanent ? 1 : 0, MAX_ATTEMPTS, String(error).slice(0, 500), id]);

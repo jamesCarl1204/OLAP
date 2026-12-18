@@ -33,13 +33,14 @@ import AdminUsersPage from './pages/Admin/UsersPage.jsx';
 import AdminRolesPage from './pages/Admin/RolesPage.jsx';
 import AdminSettingsPage from './pages/Admin/SettingsPage.jsx';
 import AdminLogsPage from './pages/Admin/LogsPage.jsx';
-import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
 import AnnouncementsPage from "./pages/Staff/components/AnnouncementsPage.jsx";
 import AnnouncementsPublicPage from './pages/Landing/components/Announcements/Announcements.jsx';
 import FuneralRequestPage from './pages/Request/FuneralRequestPage.jsx';
 import FuneralProofPage from './pages/Request/FuneralProofPage.jsx';
 import FuneralsPage from './pages/Staff/FuneralsPage.jsx';
+import AdminReportsPage from './pages/Admin/ReportsPage.jsx';
+import AdminEmailsPage from './pages/Admin/EmailsPage.jsx';
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -102,15 +103,15 @@ export default function App() {
          {/* Admin only */}
 
  <Route element={<ProtectedRoute roles={['admin']} />}>
-    <Route path="/admin" element={<AdminLayout />}>
+   <Route path="/admin" element={<AdminLayout />}>
     <Route index element={<AdminDashboardPage />} />
     <Route path="users" element={<AdminUsersPage />} />
     <Route path="roles" element={<AdminRolesPage />} />
     <Route path="settings" element={<AdminSettingsPage />} />
     <Route path="logs" element={<AdminLogsPage />} />
-    <Route path="reports" element={<ReportsPage />} />
-    <Route path="backup" element={<AdminBackupPage />} />
-    <Route path="announcements" element={<AnnouncementsPage />} />
+    <Route path="reports" element={<AdminReportsPage />} />
+    <Route path="emails" element={<AdminEmailsPage />} />
+  <Route path="announcements" element={<AnnouncementsPage />} />
   </Route>
 </Route>
       </Routes>

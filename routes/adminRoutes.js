@@ -3,7 +3,7 @@ import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
 import * as C from '../controllers/adminController.js';
 
 const router = Router();
-router.use(requireAuth, requireRole('admin'));
+router.use(requireAuth, requireRole('admin')); // Admin lang: user management, settings, atbp.
 
 router.get('/dashboard', C.dashboard);
 
@@ -23,11 +23,15 @@ router.put('/permissions', C.setPermission);
 router.get('/settings', C.getSettings);
 router.put('/settings', C.updateSettings);
 
+// Logs: GET lang. Walang edit/delete route kahit para sa Admin.
 router.get('/logs', C.listLogs);
-router.get('/reports', C.reports);
+router.get('/logs/export.pdf', C.exportLogsPdf);
 
-router.get('/security', C.security);
-router.post('/backups', C.createBackup);
-router.get('/backups/:id/download', C.downloadBackup);
+router.get('/reports', C.reports);
+router.get('/reports/export.pdf', C.exportReportPdf);
+router.get('/reports/export.xlsx', C.exportReportXlsx);
+
+router.get('/emails', C.listEmails);
+router.post('/emails/:id/resend', C.resendEmail);
 
 export default router;

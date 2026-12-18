@@ -13,6 +13,8 @@ const funerals = requirePermission('funerals.manage');
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
 const manage = requirePermission('announcements.manage');
+const perm = requirePermission;
+
 router.get('/announcements', manage, N.list);
 router.post('/announcements', manage, handleAnnouncementUpload, N.create);
 router.put('/announcements/:id', manage, handleAnnouncementUpload, N.update);
@@ -36,5 +38,10 @@ router.get('/priest-approvals', approvedIds);
 router.get('/funerals', funerals, listFunerals);
 router.post('/funerals/:id/:action', funerals, actFuneral);
 router.get('/funerals/:id/form.pdf', funerals, staffFormPdf);
-
+router.post('/registry', perm('records.manage'), createRecord);
+router.post('/requests/:id/:action', perm('requests.manage'), act);
+router.post('/baptisms/:id/:action', perm('baptisms.manage'), actBaptism);
+router.post('/masses/:id/:action', perm('masses.manage'), actMass);
+router.post('/emails/:id/retry', perm('emails.manage'), retryEmailCtl);
+router.get('/reports', perm('reports.view'), getReports);
 export default router;

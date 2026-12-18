@@ -2,6 +2,7 @@ import { REF_CODES } from '../utils/reference.js';
 import { bad, text, upper, PHONE, EMAIL, validDate, localToday, sniff } from '../utils/validate.js';
 import { findActiveType, createBaptismRegistration } from '../models/baptismModel.js';
 import { storeFile, removeStored } from './fileStorage.js';
+import { getFees, assertDateAvailable } from './settingsService.js';
 
 // TODO: keep in sync with EXTRA_SPONSOR_FEE in src/data/certificates.js (the server decides the fee).
 const EXTRA_SPONSOR_FEE = 100;
@@ -37,6 +38,7 @@ export async function submitBaptismRegistration(body, files) {
   const date = text(b.date, 10);
   const time = text(b.time, 20);
   if (!validDate(date) || date < localToday()) bad('Choose a valid preferred date.');
+  await assertDateAvailable(date);
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
   if (!asArray(type.weekdays).includes(weekday)) bad(`${type.title} is not available on that day.`);
   if (!asArray(type.times).includes(time)) bad('Choose a valid time.');
@@ -108,7 +110,8 @@ export async function submitBaptismRegistration(body, files) {
 
   // ---- fee (server-side) ----
   const extraCount = Math.max(0, sponsors.length - type.free_sponsors);
-  const fee = { base: Number(type.base_fee), stipend: Number(type.stipend), extra: extraCount * EXTRA_SPONSOR_FEE };
+const { fee_extra_sponsor } = await getFees();
+const fee = { base: Number(type.base_fee), stipend: Number(type.stipend), extra: extraCount * fee_extra_sponsor }
   fee.total = fee.base + fee.stipend + fee.extra;
 
   // ---- save files, then the database rows ----

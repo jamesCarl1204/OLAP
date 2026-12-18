@@ -1,7 +1,7 @@
 import { pool } from '../config/db.js';
 
 // Constant table names only, never user input.
-export const TABLES = { certificates: 'certificate_requests', baptisms: 'baptism_registrations', masses: 'mass_intentions', marriages: 'marriage_bookings' };
+export const TABLES = { certificates: 'certificate_requests', baptisms: 'baptism_registrations', masses: 'mass_intentions', marriages: 'marriage_bookings', funerals: 'funeral_requests' };
 const IN = 'submitted_at >= ? AND submitted_at < DATE_ADD(?, INTERVAL 1 DAY)';
 
 export async function statusCounts(from, to) {
@@ -12,7 +12,6 @@ export async function statusCounts(from, to) {
   }
   return out;
 }
-
 export async function monthlyCounts(from, to) {
   const out = {};
   for (const [k, t] of Object.entries(TABLES)) {
@@ -47,7 +46,8 @@ export async function paymentMethods(from, to) {
      LEFT JOIN baptism_registrations b ON b.id = p.baptism_id
      LEFT JOIN mass_intentions m ON m.id = p.mass_id
      LEFT JOIN marriage_bookings w ON w.id = p.marriage_id
-     WHERE COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at) >= ?
+      LEFT JOIN funeral_requests fn ON fn.id = p.funeral_id
+     WHERE COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at, fn.submitted_at) >= ?
        AND COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at) < DATE_ADD(?, INTERVAL 1 DAY)
      GROUP BY p.method`, [from, to]);
   return rows.map((r) => ({ method: r.method, n: Number(r.n) }));
@@ -62,7 +62,7 @@ export async function collected(from, to) {
 export async function rejectionReasons(from, to) {
   const part = (t) => `SELECT LOWER(TRIM(reject_reason)) AS reason FROM ${t} WHERE status = 'rejected' AND reject_reason IS NOT NULL AND ${IN}`;
   const sql = `SELECT reason, COUNT(*) AS n FROM (${Object.values(TABLES).map(part).join(' UNION ALL ')}) x GROUP BY reason ORDER BY n DESC LIMIT 8`;
-  const [rows] = await pool.query(sql, Array(4).fill([from, to]).flat());
+const [rows] = await pool.query(sql, Array(Object.keys(TABLES).length).fill([from, to]).flat());
   return rows.map((r) => ({ reason: r.reason, n: Number(r.n) }));
 }
 
@@ -83,7 +83,7 @@ export async function processingHours(from, to) {
     `SELECT TIMESTAMPDIFF(HOUR, submitted_at, closed_at) AS h FROM certificate_requests
      WHERE status IN ('released', 'sent') AND closed_at IS NOT NULL AND ${IN}`, [from, to]);
   out.certificates = cert.map((r) => Number(r.h));
-  const viaEvents = { baptisms: ['baptism_registrations', 'baptism_id'], masses: ['mass_intentions', 'mass_id'], marriages: ['marriage_bookings', 'marriage_id'] };
+  const viaEvents = { baptisms: ['baptism_registrations', 'baptism_id'], masses: ['mass_intentions', 'mass_id'], marriages: ['marriage_bookings', 'marriage_id',], funerals: ['funeral_requests', 'funeral_id']  };
   for (const [k, [t, fk]] of Object.entries(viaEvents)) {
     const [rows] = await pool.query(
       `SELECT TIMESTAMPDIFF(HOUR, x.submitted_at, e.created_at) AS h FROM request_events e JOIN ${t} x ON x.id = e.${fk}

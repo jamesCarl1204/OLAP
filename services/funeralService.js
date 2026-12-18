@@ -8,6 +8,7 @@ import { insertFile } from '../models/certificateModel.js';
 import * as M from '../models/funeralModel.js';
 import { notify, flush } from './funeralNotify.js';
 import { FINAL, MORTUARY_RATE, MORTUARY_MAX_NIGHTS, SACRAMENT_KEYS, payStatusOf } from '../utils/funeral.js';
+import { getFees } from './settingsService.js';
 
 // ---------- public: parse the two forms ----------
 function common(b) {
@@ -44,14 +45,14 @@ function parseBurial(b) {
   return d;
 }
 
-function parseMortuary(b) {
+function parseMortuary(b, rate) {
   const d = common(b);
   const nights = Number(b.nights);
   Object.assign(d, {
     service: 'mortuary', deceased_age: text(b.age, 10), deceased_religion: upper(b.religion, 100),
     wake_date: text(b.wakeDate, 10), wake_nights: nights, burial_date: text(b.burialDate, 10),
     contact_relation: upper(b.relation, 100), contact_age: text(b.contactAge, 10),
-    fee_total: nights * MORTUARY_RATE,
+     fee_total: nights * rate,
   });
   if (!d.deceased_age || !d.deceased_religion) bad('Enter the age and religion of the deceased.');
   if (!d.contact_relation || !d.contact_age) bad("Enter the representative's relationship to the deceased and age.");
@@ -83,7 +84,8 @@ function parsePayment(b, file) {
 
 export async function submitFuneral(service, body, file) {
   if (!Object.hasOwn(PARSERS, service)) bad('Unknown service.');
-  const d = PARSERS[service](body || {});
+  const { fee_mortuary_night } = await getFees();
+  const d = PARSERS[service](body || {}, fee_mortuary_night);
   const { payment, kind } = parsePayment(body || {}, file);
   const stored = kind ? await storeFile(file, kind, 'payment-proofs') : null;
 

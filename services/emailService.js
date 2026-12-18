@@ -2,37 +2,61 @@ import path from 'node:path';
 import { getObjectBuffer } from './fileStorage.js';
 import { listQueued, markSent, markFailed } from '../models/emailModel.js';
 
-let running = false;
-export async function processOutbox() {
-  if (running) return;
-  running = true;
+class SendError extends Error {
+  constructor(message, permanent = false) { super(message); this.permanent = permanent; }
+}
+// 400/401/403 = maling address/sender/API key/IP. Hindi na aayos kahit ulit-ulitin, kaya "failed" agad.
+const PERMANENT = [400, 401, 403];
+
+function friendly(status, body) {
+  try { const j = JSON.parse(body); return `Brevo ${status}: ${j.message || j.code || body}`.slice(0, 480); }
+  catch { return `Brevo ${status}: ${body}`.slice(0, 480); }
+}
+
+async function send(m) {
+  const { MAIL_FROM_NAME, MAIL_FROM_EMAIL, BREVO_API_KEY } = process.env;
+  if (!BREVO_API_KEY || !MAIL_FROM_EMAIL) throw new SendError('Email service is not configured (BREVO_API_KEY / MAIL_FROM_EMAIL missing).', true);
+
+  const body = {
+    sender: { name: MAIL_FROM_NAME, email: MAIL_FROM_EMAIL },
+    to: [{ email: m.to_email }],
+    subject: m.subject,
+    textContent: m.body,
+  };
+  if (m.template_key === 'digital_certificate') {
+    // Dati: kapag walang PDF, napapadala ang email NANG WALANG attachment. Ngayon, failed na may malinaw na dahilan.
+    if (!m.pdf_storage_key) throw new SendError('The certificate PDF is missing, so the e-certificate was not sent.', true);
+    let buf;
+    try { buf = await getObjectBuffer(m.pdf_storage_key); }
+    catch (e) { throw new SendError(`Cannot read the certificate PDF from storage: ${e.message}`); }
+    body.attachment = [{ name: path.basename(m.pdf_storage_key), content: buf.toString('base64') }];
+  }
+
+  let res;
   try {
-    for (const m of await listQueued()) {
-      try {
-        const body = {
-          sender: { name: process.env.MAIL_FROM_NAME, email: process.env.MAIL_FROM_EMAIL },
-          to: [{ email: m.to_email }],
-          subject: m.subject,
-          textContent: m.body,
-        };
-        if (m.pdf_storage_key && m.template_key === 'digital_certificate') {
-          const buf = await getObjectBuffer(m.pdf_storage_key);
-          body.attachment = [{ name: path.basename(m.pdf_storage_key), content: buf.toString('base64') }];
-        }
-        const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          signal: AbortSignal.timeout(15000),
-          headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify(body),
-        });
-        if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
-        await markSent(m.id);
-      } catch (e) {
-        console.error('Email failed', m.id, e.message);
-        await markFailed(m.id, e.message);
-      }
+    res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      signal: AbortSignal.timeout(30000), // dati 15s: kulang kapag may attachment / cold start
+      headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    throw new SendError(`Cannot reach Brevo: ${e.message}`);
+  }
+  if (!res.ok) throw new SendError(friendly(res.status, await res.text()), PERMANENT.includes(res.status));
+}
+
+async function run() {
+  for (const m of await listQueued()) {
+    try {
+      await send(m);
+      await markSent(m.id);
+    } catch (e) {
+      console.error('Email failed', m.id, e.message);
+      await markFailed(m.id, e.message, !!e.permanent);
     }
-  } finally {
-    running = false;
   }
 }
+
+let chain = Promise.resolve();
+export const processOutbox = () => (chain = chain.then(run, run));
