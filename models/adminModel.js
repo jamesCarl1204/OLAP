@@ -126,7 +126,7 @@ export const BACKUP_TABLES = [
   'baptism_types', 'baptism_registrations', 'baptism_sponsors', 'baptism_documents',
   'mass_intention_types', 'mass_intentions', 'marriage_bookings', 'marriage_documents',
   'payments', 'files', 'request_events', 'email_outbox', 'priest_approvals', 'reference_counters',
-    'funeral_requests', 'sms_outbox',
+    'funeral_requests',
 ];
 
 export async function exportTable(table) {
