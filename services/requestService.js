@@ -53,7 +53,7 @@ function parseBaptismal(b, fees) {
 
   return {
     subject_name: fullName, father_name: father, mother_name: mother,
-    birth_date: dob, birth_place: pob, event_date: baptismDate, purpose, fee: BAPTISMAL_FEE, purpose, fee:fees.fee_baptismal
+    birth_date: dob, birth_place: pob, event_date: baptismDate, purpose, fee: fees.fee_baptismal
   };
 }
 
@@ -98,7 +98,7 @@ const parseNoRecord = (askBirth) => (b, fees) => {
     subject_name: fullName, father_name: father, mother_name: mother,
     birth_date: dob, birth_place: pob, event_date: null, purpose: null,
     destination_church: church, destination_city: city, requester_name: requester,
-    fee: NO_RECORD_FEE, fee: fees.fee_no_record
+    fee: fees.fee_no_record
   };
 };
 
