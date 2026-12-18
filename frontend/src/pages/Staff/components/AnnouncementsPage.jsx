@@ -78,7 +78,7 @@ function FormModal({ item, onClose, onSaved }) {
       </>}>
       <div style={{ textAlign: 'left' }}>
         <div className={styles.formGrid} style={{ gridTemplateColumns: '1fr' }}>
-          <label><span>Title</span><input className={styles.input} maxLength={150} value={f.title} onChange={set('title')} placeholder="Misa de Aguinaldo Schedules" /></label>
+          <label><span>Title</span><input className={styles.input} maxLength={150} value={f.title} onChange={set('title')} placeholder="Christmas Novena Mass Schedule" /></label>
           <label><span>Short summary (shown on the card)</span><input className={styles.input} maxLength={300} value={f.summary} onChange={set('summary')} /></label>
           <label><span>Complete details</span>
             <div className={styles.rejectBox} style={{ marginTop: 0 }}>
