@@ -2,7 +2,7 @@ import { REF_CODES } from '../utils/reference.js';
 import { bad, text, upper, PHONE, EMAIL, validDate, localToday, sniff } from '../utils/validate.js';
 import { findActiveType, createBaptismRegistration } from '../models/baptismModel.js';
 import { storeFile, removeStored } from './fileStorage.js';
-import { getFees, assertDateAvailable } from './settingsService.js';
+import { getFees, assertDateAvailable } from './settingService.js';
 
 // TODO: keep in sync with EXTRA_SPONSOR_FEE in src/data/certificates.js (the server decides the fee).
 const EXTRA_SPONSOR_FEE = 100;
