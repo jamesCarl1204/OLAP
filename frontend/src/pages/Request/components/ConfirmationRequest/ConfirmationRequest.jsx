@@ -4,6 +4,7 @@ import { FORMATS, PAYMENTS, GCASH, CONFIRMATION_PURPOSES } from '../../../../dat
 // Same look as the Baptismal flow, so the stylesheet is shared.
 // TODO: move it to features/certificates/styles/ once more certificate types are added.
 import styles from '../BaptismalRequest/BaptismalRequest.module.css';
+import PrivacyConsent from '../PrivacyConsent.jsx';
 
 const STEPS = ['Format', 'Details', 'Payment', 'Done'];
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -178,10 +179,7 @@ const [submitting, setSubmitting] = useState(false);
             <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required />
           </fieldset>
 
-          <label className={styles.consent}>
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            <span>I agree that the parish may use these details to process this request. {/* TODO: final privacy notice wording */}</span>
-          </label>
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
 
           <div className={styles.actions}>
             <button type="button" className={styles.back} onClick={() => go(1)}>Back</button>
