@@ -120,3 +120,16 @@ export function marriageMinDate() {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+// ---- Burial & Mortuary Services ----
+export const MORTUARY_RATE = 5000;       // keep in sync with utils/funeral.js (server decides the real fee)
+export const MORTUARY_MAX_NIGHTS = 14;
+export const SACRAMENTS = [
+  { key: 'baptism', label: 'Baptism' }, { key: 'confirmation', label: 'Confirmation' },
+  { key: 'communion', label: 'Communion' }, { key: 'confession', label: 'Confession' },
+  { key: 'marriage', label: 'Marriage' }, { key: 'extreme_unction', label: 'Extreme Unction' },
+];
+export const FUNERAL_SERVICES = {
+  burial: { title: 'Burial Service', formName: 'Burial Form' },
+  mortuary: { title: 'Mortuary Service (Pagbuburol)', formName: 'Kasunduan sa Pagbuburol' },
+};

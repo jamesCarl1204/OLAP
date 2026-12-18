@@ -10,6 +10,7 @@ const linkFor = (e) => {
   if (e.kind === 'baptism') return '/staff/baptisms';
   if (e.kind === 'mass') return '/staff/masses';
   if (e.kind === 'marriage') return '/staff/marriages';
+    if (e.kind === 'funeral') return '/staff/funerals';
   return `/staff/requests/${e.request_id}`;
 };
 export default function EmailsPage() {

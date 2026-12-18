@@ -7,6 +7,7 @@ const MODULES = [
   { key: 'baptisms', label: 'Baptisms', pending: ['pending'], done: ['approved', 'completed'] },
   { key: 'masses', label: 'Mass Intentions', pending: ['pending'], done: ['approved', 'completed'] },
   { key: 'marriages', label: 'Marriage Bookings', pending: ['pending'], done: ['approved', 'completed'] },
+    { key: 'funerals', label: 'Burial & Mortuary', pending: ['for_physical_submission', 'under_verification', 'processing', 'pending_payment'], done: ['confirmed', 'completed'] },
 ];
 const count = (o, keys) => keys.reduce((t, k) => t + (o?.[k] || 0), 0);
 const monthLabel = (ym) => new Date(`${ym}-01T00:00:00`).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' });
@@ -34,7 +35,7 @@ export default function ReportsPage() {
     { icon: 'fa-solid fa-ban', value: sum('rejected'), label: 'Rejected' },
   ];
 
-  const monthTotals = data.months.map((m) => ({ ...m, total: m.certificates + m.baptisms + m.masses + m.marriages }));
+  const monthTotals = data.months.map((m) => ({ ...m, total: m.certificates + m.baptisms + m.masses + m.marriages + (m.funerals || 0) }));
   const max = Math.max(1, ...monthTotals.map((m) => m.total));
   const pay = data.payments;
 

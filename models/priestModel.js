@@ -143,33 +143,37 @@ export async function countUpcoming() {
 export async function listActivities(limit = 10) {
   const [rows] = await pool.query(
     `SELECT e.id, e.note, e.created_at, u.full_name, u.role,
-            COALESCE(b.reference_no, m.reference_no, w.reference_no) AS reference_no
-     FROM request_events e
+     COALESCE(b.reference_no, m.reference_no, w.reference_no, f.reference_no) AS reference_no
+    FROM request_events e
      LEFT JOIN users u ON u.id = e.actor_user_id
      LEFT JOIN baptism_registrations b ON b.id = e.baptism_id
      LEFT JOIN mass_intentions m ON m.id = e.mass_id
      LEFT JOIN marriage_bookings w ON w.id = e.marriage_id
+     LEFT JOIN funeral_requests f ON f.id = e.funeral_id
      WHERE e.request_id IS NULL
      ORDER BY e.created_at DESC, e.id DESC
      LIMIT ?`, [limit]);
   return rows;
 }
 
-// ---- all requests (read-only list, no certificates) ----
 export async function listAllRequests() {
   const [rows] = await pool.query(
     `SELECT x.*, EXISTS (SELECT 1 FROM priest_approvals a WHERE a.kind = x.kind AND a.ref_id = x.id) AS priest_ok
      FROM (
        SELECT 'baptism' AS kind, b.id, b.reference_no, t.code AS sub_type, b.parent_print_name AS requester,
-              CONCAT_WS(' ', b.child_given, b.child_middle, b.child_surname) AS subject, b.status, b.submitted_at
+              CONCAT_WS(' ', b.child_given, b.child_middle, b.child_surname) AS subject, b.status, b.submitted_at,
+              NULL AS assigned_priest
        FROM baptism_registrations b JOIN baptism_types t ON t.id = b.baptism_type_id
        UNION ALL
-       SELECT 'mass', m.id, m.reference_no, t.code, m.requestor_name, m.prayed_for, m.status, m.submitted_at
+       SELECT 'mass', m.id, m.reference_no, t.code, m.requestor_name, m.prayed_for, m.status, m.submitted_at, NULL
        FROM mass_intentions m JOIN mass_intention_types t ON t.id = m.mass_type_id
        UNION ALL
        SELECT 'marriage', w.id, w.reference_no, w.marriage_type, w.contact_name,
-              CONCAT(w.groom_name, ' & ', w.bride_name), w.status, w.submitted_at
+              CONCAT(w.groom_name, ' & ', w.bride_name), w.status, w.submitted_at, NULL
        FROM marriage_bookings w
+       UNION ALL
+       SELECT 'funeral', f.id, f.reference_no, f.service, f.contact_name, f.deceased_name, f.status, f.submitted_at, f.assigned_priest
+       FROM funeral_requests f
      ) x
      ORDER BY x.submitted_at DESC
      LIMIT 1000`);

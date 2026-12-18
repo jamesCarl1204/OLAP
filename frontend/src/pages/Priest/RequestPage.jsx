@@ -11,6 +11,7 @@ const TABS = [
   { id: 'baptism', label: 'Baptisms' },
   { id: 'mass', label: 'Mass Intentions' },
   { id: 'marriage', label: 'Marriages' },
+  { id: 'funeral', label: 'Burial & Mortuary' },
 ];
 const inTab = (r, t) => t === 'all' || r.kind === t;
 
@@ -65,7 +66,7 @@ export default function PriestRequestsPage() {
       <div className={styles.tableWrap}>
         {loading ? <p className={styles.empty}>Loading...</p> : rows.length === 0 ? <p className={styles.empty}>No requests match your filters.</p> : (
           <table className={styles.table}>
-            <thead><tr><th>Reference</th><th>Request type</th><th>For</th><th>Requester</th><th>Status</th><th>Your approval</th><th>Submitted</th></tr></thead>
+            <thead><tr><th>Reference</th><th>Request type</th><th>For</th><th>Requester</th><th>Status</th><th>Your approval</th><th>Submitted</th><th>Assigned priest</th></tr></thead>
             <tbody>
               {rows.map((r) => {
                 const st = statusOf(r);
@@ -78,6 +79,7 @@ export default function PriestRequestsPage() {
                     <td><Badge tone={st.tone}>{st.label}</Badge></td>
                     <td>{r.priest_ok ? <Badge tone="ok">Approved</Badge> : <span className={styles.muted}>—</span>}</td>
                     <td className={styles.muted}>{fmtDate(r.submitted_at)}</td>
+                    <td>{r.assigned_priest || <span className={styles.muted}>—</span>}</td>
                   </tr>
                 );
               })}

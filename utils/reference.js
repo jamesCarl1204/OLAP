@@ -9,6 +9,8 @@ export const REF_CODES = {
   marriage: 'MAR',
   baptism_registration: 'BR',
   certificate: 'CERT',
+    burial: 'BUR',
+  mortuary: 'MOR',
 };
 
 // Call inside the caller's transaction so the number is never reused or skipped.

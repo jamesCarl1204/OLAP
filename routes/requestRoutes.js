@@ -4,7 +4,7 @@ import { createBaptismal, createConfirmation, createNoRecord } from '../controll
 import { createRegistration } from '../controllers/baptismController.js';
 import { createMass } from '../controllers/massController.js';
 import { handleUpload, handleBaptismUploads } from '../middleware/uploadProof.js';
-// ...
+import { createFuneral, publicFormPdf, uploadProof } from '../controllers/funeralController.js';
 
 const router = Router();
 const submitLimiter = rateLimit({
@@ -17,5 +17,7 @@ router.post('/confirmation', submitLimiter, handleUpload, createConfirmation);
 router.post('/no-record/:kind', submitLimiter, handleUpload, createNoRecord);
 router.post('/baptism-registration', submitLimiter, handleBaptismUploads, createRegistration);
 router.post('/mass-intention', submitLimiter, handleUpload, createMass);
-
+router.post('/funeral/:service', submitLimiter, handleUpload, createFuneral);   // :service = burial | mortuary
+router.get('/funeral/:ref/form.pdf', publicFormPdf);
+router.post('/funeral/:ref/proof', submitLimiter, handleUpload, uploadProof);
 export default router;

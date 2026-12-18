@@ -1,15 +1,16 @@
 import { BAPTISM_STATUS } from '../../Staff/data/mock.js';
 import { notify } from '../../Staff/data/dialog.js';
-
+import { BAPTISM_STATUS, FUNERAL_STATUS } from '../../Staff/data/mock.js';
 // Certificates are handled by the staff only, so they are not part of the priest side.
 export const KIND_LABEL = { baptism: 'Baptism Registration', mass: 'Mass Intention' };
 export const KIND_ICON = { baptism: 'fa-solid fa-water', mass: 'fa-solid fa-hands-praying' };
 
-export const typeLabel = (row) => KIND_LABEL[row.kind] || row.kind;
+export const typeLabel = (row) => (row.kind === 'funeral'
+  ? (row.sub_type === 'burial' ? 'Burial Service' : 'Mortuary Service')
+  : KIND_LABEL[row.kind] || row.kind);
 
-// Baptism / mass / marriage share the same status labels.
-export const statusOf = (row) => BAPTISM_STATUS[row.status] || { label: row.status, tone: 'muted' };
-
+export const statusOf = (row) =>
+  (row.kind === 'funeral' ? FUNERAL_STATUS : BAPTISM_STATUS)[row.status] || { label: row.status, tone: 'muted' };
 // "REV. FR. RICARDO F. VALENCIA, JR." -> "Rev. Fr. Ricardo F. Valencia, Jr."
 export const titleCase = (s) => String(s ?? '').toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 

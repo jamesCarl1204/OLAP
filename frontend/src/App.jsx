@@ -37,6 +37,10 @@ import AdminBackupPage from './pages/Admin/BackupPage.jsx';
 import PriestReportsPage from './pages/Priest/ReportsPage.jsx';
 import AnnouncementsPage from "./pages/Staff/components/AnnouncementsPage.jsx";
 import AnnouncementsPublicPage from './pages/Landing/components/Announcements/Announcements.jsx';
+import FuneralRequestPage from './pages/Request/FuneralRequestPage.jsx';
+import FuneralProofPage from './pages/Request/FuneralProofPage.jsx';
+import FuneralsPage from './pages/Staff/FuneralsPage.jsx';
+
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -62,6 +66,9 @@ export default function App() {
           <Route path="/register/mass-intention" element={<MassIntentionPage />} />
           <Route path="/marriage-inquiry" element={<MarriageInquiryPage />} />
            <Route path="/announcements" element={<AnnouncementsPublicPage />} />
+                    <Route path="/register/burial" element={<FuneralRequestPage key="burial" service="burial" />} />
+          <Route path="/register/mortuary" element={<FuneralRequestPage key="mortuary" service="mortuary" />} />
+          <Route path="/funeral/payment" element={<FuneralProofPage />} />
         </Route>
 
         {/* Parish staff (and admin) */}
@@ -78,6 +85,7 @@ export default function App() {
             <Route path="baptisms" element={<BaptismsPage />} />
             <Route path="masses" element={<MassIntentionsPage />} />
          <Route path="announcements" element={<AnnouncementsPage />} />
+                       <Route path="funerals" element={<FuneralsPage />} />
           </Route>
         </Route>
 

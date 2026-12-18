@@ -8,6 +8,7 @@ import requestRoutes from './routes/requestRoutes.js';
 import { processOutbox } from './services/emailService.js';
 import adminRoutes from './routes/adminRoutes.js';
 import announcementRoutes from './routes/announcementRoutes.js';
+import { processSmsOutbox } from './services/smsService.js';
 
 const app = express();
 app.set('trust proxy', 1);
