@@ -67,7 +67,7 @@ export default function FuneralProofPage() {
                 <div><small>Account name</small><strong>{GCASH.name}</strong></div>
               </div>
               <label className={base.field}><span>Sender's GCash number</span>
-                <input type="tel" value={f.gcashNumber} onChange={(e) => setF({ ...f, gcashNumber: e.target.value })} placeholder="09XX XXX XXXX" required /></label>
+                <input type="tel" value={f.gcashNumber} onChange={(e) => setF({ ...f, gcashNumber: e.target.value })} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required /></label>
               <label className={base.field}><span>Sender's account name</span>
                 <input value={f.gcashName} onChange={(e) => setF({ ...f, gcashName: e.target.value.toUpperCase() })} required /></label>
               <label className={base.field}><span>GCash reference number (optional)</span>
