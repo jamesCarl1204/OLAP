@@ -51,11 +51,11 @@ export default function FuneralProofPage() {
             <span className="eyebrow">Payment</span>
             <h1>Upload proof of payment</h1>
           </div>
-          {!ref || !token ? <p className={base.error}>This link is incomplete. Please use the link from your email or SMS.</p> : ok ? (
+          {!ref || !token ? <p className={base.error}>This link is incomplete. Please use the link from your email.</p> : ok ? (
             <div className={base.success}>
               <span className={base.check}><i className="fa-solid fa-check" /></span>
               <h2>Proof uploaded</h2>
-              <p>Staff will verify your payment. We will notify you by email and SMS.</p>
+              <p>Staff will verify your payment. We will notify you by email.</p>
               <Link to="/" className={base.primary}>Back to home</Link>
             </div>
           ) : (

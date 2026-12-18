@@ -24,7 +24,7 @@ function reasonOf(b, required = true) {
   return v || null;
 }
 
-// Every status change logs an event AND queues the email + SMS for that status.
+// Every status change logs an event and queues an email notification.
 async function move(c, r, to, u, note) {
   await M.setStatus(c, r.id, to);
   await M.logEvent(c, r.id, u, 'status_changed', r.status, to, note);
@@ -143,5 +143,5 @@ export async function runFuneralAction(id, name, body, userId) {
   } finally {
     c.release();
   }
-  flush(); // send the queued email + SMS now
+  flush(); // send the queued email now
 }
