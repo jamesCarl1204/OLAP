@@ -27,7 +27,7 @@ export default function FuneralProofPage() {
     e.preventDefault();
     if (busy) return;
     if (!f.proof) return setError('Upload your proof of payment.');
-    if (!/^(09\\d{9}|639\\d{9})$/.test(f.gcashNumber.replace(/[\\s-]/g, ''))) return setError("Enter a valid GCash number, e.g. 0917 123 4567 or 639171234567.");
+    if (!/^(09\d{9}|639\d{9})$/.test(f.gcashNumber.replace(/[\s-]/g, ''))) return setError("Enter a valid GCash number, e.g. 0917 123 4567 or 639171234567.");
     setBusy(true); setError('');
     try {
       const fd = new FormData();
