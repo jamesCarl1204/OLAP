@@ -117,7 +117,7 @@ export default function MassIntention() {
     <div className={base.card}>
       <div className={base.head}>
         <span className="eyebrow">Parish Services</span>
-        <h1>Pamisa / Mass Intention</h1>
+        <h1>Mass Intention</h1>
       </div>
 
       <ol className={base.steps} style={{ gridTemplateColumns: 'repeat(5, 1fr)' }} aria-label="Progress">

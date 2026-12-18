@@ -92,7 +92,7 @@ export default function SettingsPage() {
           {tab === 'fees' && (
             <>
               <h2><i className="fa-solid fa-peso-sign" /> Service fees</h2>
-              <p className={styles.note} style={{ marginBottom: '1rem' }}>Kapag may binago dito, agad na ito ang makikita (at sisingilin) sa mga request form.</p>
+              <p className={styles.note} style={{ marginBottom: '1rem' }}>Any changes made here will take effect immediately and will be reflected in the request forms, including applicable fees.</p>
               <div className={styles.formGrid}>
                 {sc.fees.map((f) => (
                   <label key={f.key}><span>{f.label} (₱)</span>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
           {tab === 'mass' && (
             <>
               <h2><i className="fa-solid fa-hands-praying" /> Mass schedule</h2>
-              <Area label={sc.long.find((f) => f.key === 'mass_times').label} hint="Ito ang mga oras na mapipili sa Mass Intention form, at ito rin ang pinapayagan ng server."
+              <Area label={sc.long.find((f) => f.key === 'mass_times').label} hint="These are the available time options in the Mass Intention form and the times accepted by the server."
                 value={values.mass_times ?? ''} onChange={set('mass_times')} />
             </>
           )}
@@ -170,7 +170,7 @@ export default function SettingsPage() {
               <div className={styles.formGrid}>
                 <label><span>Auto sign-out after inactivity (minutes, {sc.session.min}–{sc.session.max})</span>
                   <input className={styles.input} type="number" min={sc.session.min} max={sc.session.max} value={values[sc.session.key] ?? ''} onChange={set(sc.session.key)} />
-                  <small className={styles.muted}>Para sa mga bagong sign-in. Hindi apektado ang "Remember me" (7 araw).</small></label>
+                  <small className={styles.muted}>Applies to new sign-ins. The "Remember me" option (7 days) is not affected.</small></label>
               </div>
             </>
           )}

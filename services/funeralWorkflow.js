@@ -39,13 +39,13 @@ const ACTIONS = {
     await move(c, r, 'under_verification', u, 'Printed form received at the Parish Office.');
   },
 
-  // Burial: Death Certificate (original returned, photocopy kept). Mortuary: the signed Kasunduan.
+  // Burial: Death Certificate (original returned, photocopy kept). Mortuary: the signed Mortuary Service Agreement.
   async 'verify-docs'(c, r, _b, u) {
     need(OPEN_STEPS.includes(r.status), 'Receive the printed form first.');
     await M.setDocsVerified(c, r.id);
     r.docs_verified = 1;
     await M.logEvent(c, r.id, u, 'status_changed', r.status, r.status,
-      r.service === 'burial' ? 'Death Certificate verified (original returned, photocopy kept).' : 'Kasunduan verified.');
+      r.service === 'burial' ? 'Death Certificate verified (original returned, photocopy kept).' : 'Mortuary Service Agreement verified.');
   },
 
   async 'set-status'(c, r, b, u) {

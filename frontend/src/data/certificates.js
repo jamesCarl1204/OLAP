@@ -49,7 +49,7 @@ export let EXTRA_SPONSOR_FEE = 100;
 export const BAPTISM_TYPES = [
   { id: 'special', title: 'Special Baptism', days: 'Tuesday to Saturday', weekdays: [2, 3, 4, 5, 6],
     times: ['11:00 AM', '2:00 PM'], base: 3500, stipend: 0, freeSponsors: 4,
-    note: 'Includes the first two (2) pairs of sponsors (Ninong and Ninang).' },
+    note: 'Includes the first two (2) pairs of sponsors (Godfather and Godmother).' },
   { id: 'common-sat', title: 'Common Baptism – Saturday', days: 'Saturday', weekdays: [6],
     times: ['10:00 AM'], base: 1200, stipend: 500, freeSponsors: 2,
     note: "₱1,200 first pair of sponsors + ₱500 priest's stipend." },
@@ -130,7 +130,7 @@ export const SACRAMENTS = [
 ];
 export const FUNERAL_SERVICES = {
   burial: { title: 'Burial Service', formName: 'Burial Form' },
-  mortuary: { title: 'Mortuary Service (Pagbuburol)', formName: 'Kasunduan sa Pagbuburol' },
+  mortuary: { title: 'Mortuary Service', formName: 'Mortuary Service Agreement' },
 };
 
 // ---- Dynamic configuration from Admin Settings ----

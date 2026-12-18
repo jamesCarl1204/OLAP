@@ -18,7 +18,7 @@ const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12);
 export async function login(email, password, remember) {
   const user = await findByEmail(email.trim().toLowerCase());
   const ok = await bcrypt.compare(password, user?.password_hash || DUMMY_HASH);
-  if (!user || !ok || !user.is_active) return null; // deactivated = hindi makaka-login
+  if (!user || !ok || !user.is_active) return null; // deactivated accounts cannot log in
 
   await touchLastLogin(user.id);
   const token = signToken(user.id, user.role, remember, await sessionMinutes());

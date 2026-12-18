@@ -37,7 +37,7 @@ export async function userStats() {
   return { total: Number(r.total), active: Number(r.active), inactive: Number(r.total) - Number(r.active), admins_active: Number(r.admins_active) };
 }
 
-/* ---------- activity logs (read + insert lang; walang update/delete) ---------- */
+/* ---------- activity logs (read + insert only; no update/delete) ---------- */
 export async function listLogs({ q, action, user, from, to, limit = 50, offset = 0 }) {
   const where = []; const args = [];
   if (action) { where.push('l.action = ?'); args.push(action); }
@@ -113,7 +113,7 @@ export async function setSetting(key, value) {
   else await pool.query('INSERT INTO settings (`key`, `value`) VALUES (?, ?)', [key, value]);
 }
 
-/* ---------- baptism types (fees, araw, oras) ---------- */
+/* ---------- baptism types (fees, weekdays, and times) ---------- */
 export async function listBaptismTypes() {
   const [rows] = await pool.query(
     'SELECT id, code, title, weekdays, times, base_fee, stipend, free_sponsors, max_age FROM baptism_types WHERE is_active = 1 ORDER BY id');

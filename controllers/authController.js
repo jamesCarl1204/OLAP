@@ -22,7 +22,7 @@ export function logout(req, res) {
   try {
     const p = jwt.verify(req.cookies?.[COOKIE], process.env.JWT_SECRET);
     logActivity(p.sub, 'logout', { ip: req.ip });
-  } catch { /* walang valid session */ }
+  } catch { /* no valid session */ }
   res.clearCookie(COOKIE, { ...cookieOpts(false) });
   res.json({ ok: true });
 }

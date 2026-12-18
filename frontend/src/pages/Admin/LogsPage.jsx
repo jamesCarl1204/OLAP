@@ -19,7 +19,7 @@ export default function LogsPage() {
         <div>
           <span className="eyebrow">Administration</span>
           <h1>Activity Logs</h1>
-          <p>{data ? `${data.total} entries` : 'Who did what, and when.'} · Read-only: walang puwedeng mag-edit o mag-delete, kahit Admin.</p>
+          <p>{data ? `${data.total} entries` : 'Who did what, and when.'} · Read-only: no one can edit or delete logs, including Admins.</p>
         </div>
         <a className={styles.btn} href={`/api/admin/logs/export.pdf${filterQs ? `?${filterQs}` : ''}`}><i className="fa-solid fa-file-pdf" /> Export PDF</a>
       </div>

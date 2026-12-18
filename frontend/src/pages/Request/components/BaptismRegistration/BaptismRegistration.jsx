@@ -91,7 +91,7 @@ export default function BaptismRegistration() {
       return setError(`Only children below ${type.maxAge} years old can be baptized on Sundays. Pick a Saturday or a Special Baptism.`);
     const sponsors = form.sponsors.filter((s) => s.name.trim() || s.address.trim());
     if (sponsors.length < 2 || sponsors.slice(0, 2).some((s) => !s.name.trim() || !s.address.trim()))
-      return setError('Enter the name and address of at least one pair of sponsors (Ninong and Ninang).');
+      return setError('Enter the name and address of at least one pair of sponsors (Godfather and Godmother).');
     if (sponsors.some((s) => !s.name.trim() || !s.address.trim()))
       return setError('Complete the name and address of every sponsor, or remove the empty row.');
     if (!/^(09|\+639)\d{9}$/.test(form.phone.replace(/[\s-]/g, '')))
@@ -330,7 +330,7 @@ export default function BaptismRegistration() {
           </fieldset>
 
           <fieldset>
-            <legend>E. Sponsors (Ninong and Ninang)</legend>
+            <legend>E. Sponsors (Godfather and Godmother)</legend>
             <p className={base.note}>
               {type.title} includes {type.freeSponsors} sponsors. Extra sponsors cost {peso(EXTRA_SPONSOR_FEE)} each.
             </p>

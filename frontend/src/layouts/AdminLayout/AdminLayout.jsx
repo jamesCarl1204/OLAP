@@ -23,7 +23,7 @@ export default function AdminLayout() {
 
   const refreshCount = useCallback(async () => {
     try {
-      // x-background: hindi nito pinapahaba ang session timeout
+      // x-background: this does not extend the session timeout
       const res = await fetch('/api/admin/dashboard', { credentials: 'include', headers: { 'x-background': '1' } });
       if (res.ok) setCounts((await res.json()).stats);
     } catch { /* offline */ }
@@ -70,7 +70,7 @@ export default function AdminLayout() {
 
       {open && <div className={styles.backdrop} onClick={close} />}
 
-      {/* app-main: kailangan para sa print styles (global.css) */}
+      {/* app-main: required for print styles (global.css) */}
       <div className={`${styles.main} app-main`}>
         <header className={styles.top}>
           <button className={styles.burger} onClick={() => setOpen(true)} aria-label="Open menu"><i className="fa-solid fa-bars" /></button>
