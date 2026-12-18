@@ -91,7 +91,7 @@ export const MASS_TYPES = [
 ];
 
 // TODO: Mass times and the offering amount must come from the parish. Placeholders only.
-export let MASS_TIMES = ['[Mass time 1]', '[Mass time 2]', '[Mass time 3]'];
+export let MASS_TIMES = ['6:15 AM', '12:00 PM', '5:00 PM'];
 export const MASS_OFFERING_NOTE = 'The offering amount is set by the parish.';
 
 // ---- Marriage Booking (per parish info; confirm times with the parish) ----
@@ -164,7 +164,8 @@ export function applyConfig(c) {
     Object.assign(bt, { base: t.base, stipend: t.stipend, weekdays: t.weekdays, times: t.times, days: daysLabel(t.weekdays) });
     if (bt.id === 'common-sat') bt.note = `${money(t.base)} first pair of sponsors + ${money(t.stipend)} priest's stipend.`;
   }
-  if (c.massTimes?.length) MASS_TIMES = c.massTimes;
+  const configuredMassTimes = (c.massTimes || []).filter((t) => t && !/^\\[mass time \\d+\\]$/i.test(String(t).trim()));
+  if (configuredMassTimes.length) MASS_TIMES = configuredMassTimes;
   if (c.gcash?.number) GCASH.number = c.gcash.number;
   if (c.gcash?.name) GCASH.name = c.gcash.name;
   PRIVACY_NOTICE = c.privacy || '';
