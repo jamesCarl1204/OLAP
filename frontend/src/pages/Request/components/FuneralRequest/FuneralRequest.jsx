@@ -171,7 +171,7 @@ export default function FuneralRequest({ service }) {
             <legend>Account / Contact Details</legend>
             <Field label="Person Responsible for Account" name="contactName" value={form.contactName} onChange={setUpper} required />
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
-            <Field label="Contact Number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Email updates are sent to this address." />
+            <Field label="Contact Number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Used for contact purposes only." />
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
           </fieldset>
 
@@ -221,7 +221,7 @@ export default function FuneralRequest({ service }) {
               <Field label="Relasyon sa namatay" name="relation" value={form.relation} onChange={setUpper} required />
               <Field label="Gulang ng kinatawan" name="contactAge" value={form.contactAge} onChange={setText} inputMode="numeric" required />
             </div>
-            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Email updates are sent to this address." />
+            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Used for contact purposes only." />
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
           </fieldset>
