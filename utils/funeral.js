@@ -25,4 +25,4 @@ const THOUSANDS = {
   30: 'THIRTY THOUSAND', 35: 'THIRTY-FIVE THOUSAND', 40: 'FORTY THOUSAND', 45: 'FORTY-FIVE THOUSAND',
   50: 'FIFTY THOUSAND', 55: 'FIFTY-FIVE THOUSAND', 60: 'SIXTY THOUSAND', 65: 'SIXTY-FIVE THOUSAND', 70: 'SEVENTY THOUSAND',
 };
-export const totalInWords = (total) => (THOUSANDS[total / 1000] ? `${THOUSANDS[total / 1000]} LIBO` : '');
+export const totalInWords = (total) => (THOUSANDS[total / 1000] ? `${THOUSANDS[total / 1000]}` : '');
