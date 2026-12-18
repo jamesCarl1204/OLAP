@@ -65,7 +65,7 @@ export default function RolesPage() {
           </table>
         </div>
         <p className={styles.note} style={{ marginTop: '0.75rem' }}>
-          Enforced sa UI (ProtectedRoute) at sa server (requireRole), kaya hindi mabubuksan kahit i-type ang URL.
+          Access is enforced by both the UI (ProtectedRoute) and the server (requireRole), so restricted pages cannot be opened by entering their URLs directly.
         </p>
       </div>
     </>
