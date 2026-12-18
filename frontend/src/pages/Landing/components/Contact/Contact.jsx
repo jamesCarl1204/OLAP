@@ -7,6 +7,9 @@ const INFO = [
   // office hours: keep for now, kailangan pang i-confirm sa parish
   { icon: 'fa-regular fa-clock', label: 'Parish Office Hours', title: 'Tuesday – Sunday: 8:00 AM – 5:00 PM', text: 'Closed on Mondays & Major Canonical Holidays', warn: true },
 ];
+const MAP_QUERY = 'Our Lady of the Airways Parish, Chapel Rd. cor. Ninoy Aquino Avenue, Pasay City';
+const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&output=embed`;
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;
 
 export default function Contact() {
   return (
@@ -34,12 +37,19 @@ export default function Contact() {
           </div>
 
           <div className={styles.map}>
-            <div className={styles.mapInner}>
-              <div className={styles.pin}><i className="fa-solid fa-map-location-dot" /></div>
-              <h3>Parish Location Map Container</h3>
-              <p>[ Interactive Map Embed Placeholder ]<br />Google Maps / OpenStreetMap integration slot ready for exact parish coordinates.</p>
-            </div>
-          </div>
+  <div className={styles.mapFrame}>
+    <iframe
+      title="Our Lady of the Airways Parish location"
+      src={MAP_EMBED}
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      allowFullScreen
+    />
+    <a href={MAP_LINK} target="_blank" rel="noreferrer" className={styles.mapBtn}>
+      <i className="fa-solid fa-diamond-turn-right" /> Get Directions
+    </a>
+  </div>
+</div>
         </div>
       </div>
     </section>
