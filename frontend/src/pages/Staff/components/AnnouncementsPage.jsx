@@ -104,7 +104,7 @@ function FormModal({ item, onClose, onSaved }) {
           Publish (visible on the homepage within the dates above)
         </label>
         <p className={styles.note} style={{ marginTop: '0.75rem' }}>
-          Walang publication date = lalabas agad kapag naka-publish. Walang expiration date = hindi mawawala hangga’t hindi ina-unpublish.
+          No publication date means the announcement will appear immediately once published. No expiration date means it will remain visible until unpublished.
         </p>
       </div>
     </Modal>
