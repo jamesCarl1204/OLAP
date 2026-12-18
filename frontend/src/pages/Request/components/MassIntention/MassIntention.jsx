@@ -38,7 +38,7 @@ export default function MassIntention() {
 
   const submitDetails = (e) => {
     e.preventDefault();
-    if (!/^(09|\+639)\d{9}$/.test(form.phone.replace(/[\s-]/g, '')))
+    if (!/^(09\d{9}|639\d{9})$/.test(form.phone.replace(/[\s-]/g, '')))
       return setError('Enter a valid mobile number, e.g. 0917 123 4567.');
     if (!form.consent) return setError('Please agree to the data privacy notice to continue.');
     go(2);
