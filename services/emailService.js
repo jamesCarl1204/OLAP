@@ -5,7 +5,7 @@ import { listQueued, markSent, markFailed } from '../models/emailModel.js';
 class SendError extends Error {
   constructor(message, permanent = false) { super(message); this.permanent = permanent; }
 }
-// 400/401/403 = maling address/sender/API key/IP. Hindi na aayos kahit ulit-ulitin, kaya "failed" agad.
+// 400/401/403 indicate an invalid address, sender, API key, or IP. Retrying will not resolve these errors, so mark the email as failed immediately.
 const PERMANENT = [400, 401, 403];
 
 function friendly(status, body) {
@@ -24,7 +24,7 @@ async function send(m) {
     textContent: m.body,
   };
   if (m.template_key === 'digital_certificate') {
-    // Dati: kapag walang PDF, napapadala ang email NANG WALANG attachment. Ngayon, failed na may malinaw na dahilan.
+    // Previously, the email could be sent without an attachment when the PDF was missing. It now fails with a clear reason.
     if (!m.pdf_storage_key) throw new SendError('The certificate PDF is missing, so the e-certificate was not sent.', true);
     let buf;
     try { buf = await getObjectBuffer(m.pdf_storage_key); }
@@ -36,7 +36,7 @@ async function send(m) {
   try {
     res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
-      signal: AbortSignal.timeout(30000), // dati 15s: kulang kapag may attachment / cold start
+      signal: AbortSignal.timeout(30000), // Previously 15 seconds; insufficient when sending attachments or during a cold start.
       headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify(body),
     });
