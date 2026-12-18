@@ -39,7 +39,7 @@ import AnnouncementsPublicPage from './pages/Landing/components/Announcements/An
 import FuneralRequestPage from './pages/Request/FuneralRequestPage.jsx';
 import FuneralProofPage from './pages/Request/FuneralProofPage.jsx';
 import FuneralsPage from './pages/Staff/FuneralsPage.jsx';
-import AdminReportsPage from './pages/Admin/ReportsPage.jsx';
+import AdminReportsPage from './pages/Admin/Reports.jsx';
 import AdminEmailsPage from './pages/Admin/EmailsPage.jsx';
 
 function ScrollToHash() {
