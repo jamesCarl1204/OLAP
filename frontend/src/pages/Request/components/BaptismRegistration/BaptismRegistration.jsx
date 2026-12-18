@@ -12,8 +12,8 @@ const NEW_SPONSOR = () => ({ name: '', address: '' });
 const EMPTY = {
   surname: '', given: '', middle: '', dob: '', pob: '',
   father: '', fatherPob: '', mother: '', motherPob: '',
-  marriedLegally: false, lateBirthReg: false,
-  marriageKind: 'Catholic', venue: '', address: '',
+  marriedLegally: null, lateBirthReg: null,
+  marriageKind: 'Catholic Church', venue: '', address: '',
   sponsors: [NEW_SPONSOR(), NEW_SPONSOR()],
   email: '', phone: '', conforme: false, parentName: '',
 };
@@ -61,6 +61,7 @@ export default function BaptismRegistration() {
   const setText = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const setUpper = (e) => setForm({ ...form, [e.target.name]: e.target.value.toUpperCase() });
   const setCheck = (e) => setForm({ ...form, [e.target.name]: e.target.checked });
+  const setMarriageKind = (e) => setForm({ ...form, marriageKind: e.target.value, ...(e.target.value === 'Not Married' ? { marriedLegally: false, venue: '' } : {}) });
   const setPayField = (e) => setPay({ ...pay, [e.target.name]: e.target.value });
 
   const pickType = (t) => setSched({ typeId: t.id, date: '', time: t.times.length === 1 ? t.times[0] : '' });
@@ -82,6 +83,10 @@ export default function BaptismRegistration() {
 
   const submitForm = (e) => {
     e.preventDefault();
+    if (form.marriedLegally === null || form.lateBirthReg === null)
+      return setError('Please answer both Yes/No questions in Section C.');
+    if (form.marriageKind !== 'Not Married' && !form.venue.trim())
+      return setError('Enter the name and place of the church or venue where the parents married.');
     if (type.maxAge && form.dob && yearsBetween(form.dob, sched.date) >= type.maxAge)
       return setError(`Only children below ${type.maxAge} years old can be baptized on Sundays. Pick a Saturday or a Special Baptism.`);
     const sponsors = form.sponsors.filter((s) => s.name.trim() || s.address.trim());
@@ -294,19 +299,29 @@ export default function BaptismRegistration() {
           <fieldset>
             <legend>C. Church where the parents married</legend>
             <div className={base.radios}>
-              {['Catholic', 'Non-Catholic', 'Civil'].map((k) => (
-                <label key={k}><input type="radio" name="marriageKind" value={k} checked={form.marriageKind === k} onChange={setText} /> {k}</label>
+              {['Catholic Church', 'Non-Catholic Church', 'Civil Marriage', 'Not Married'].map((k) => (
+                <label key={k}><input type="radio" name="marriageKind" value={k} checked={form.marriageKind === k} onChange={setMarriageKind} required /> {k}</label>
               ))}
             </div>
-            <Field label="Name and place of church / venue" name="venue" value={form.venue} onChange={setUpper} placeholder="SAMPLE PARISH, PASAY CITY" required />
-            <label className={base.consent}>
-              <input type="checkbox" name="marriedLegally" checked={form.marriedLegally} onChange={setCheck} />
-              <span>The parents are legally married (a Marriage Contract is required).</span>
-            </label>
-            <label className={base.consent}>
-              <input type="checkbox" name="lateBirthReg" checked={form.lateBirthReg} onChange={setCheck} />
-              <span>The child's Birth Certificate was late-registered (a Certificate of No Record is required).</span>
-            </label>
+            {form.marriageKind !== 'Not Married' && (
+              <Field label="Name and place of church / venue" name="venue" value={form.venue} onChange={setUpper} placeholder="SAMPLE PARISH, PASAY CITY" required />
+            )}
+            <div className={own.question}>
+              <p>Are the parents legally married?</p>
+              <div className={base.radios}>
+                <label><input type="radio" name="marriedLegally" checked={form.marriedLegally === true} onChange={() => setForm({ ...form, marriedLegally: true })} required /> Yes</label>
+                <label><input type="radio" name="marriedLegally" checked={form.marriedLegally === false} onChange={() => setForm({ ...form, marriedLegally: false })} required /> No</label>
+              </div>
+              {form.marriedLegally === true && <p className={own.requirement}>Please submit a copy of the parents’ Marriage Contract.</p>}
+            </div>
+            <div className={own.question}>
+              <p>Was the child's Birth Certificate late-registered?</p>
+              <div className={base.radios}>
+                <label><input type="radio" name="lateBirthReg" checked={form.lateBirthReg === true} onChange={() => setForm({ ...form, lateBirthReg: true })} required /> Yes</label>
+                <label><input type="radio" name="lateBirthReg" checked={form.lateBirthReg === false} onChange={() => setForm({ ...form, lateBirthReg: false })} required /> No</label>
+              </div>
+              {form.lateBirthReg === true && <p className={own.requirement}>Please submit a Certificate of No Record.</p>}
+            </div>
           </fieldset>
 
           <fieldset>
@@ -360,10 +375,8 @@ export default function BaptismRegistration() {
           <fieldset>
             <legend>Documents</legend>
             <Field label="1. Birth Certificate (required)" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onFile('birth')} />
-            <Field label={`2. Marriage Contract ${form.marriedLegally ? '(required)' : '(only if the parents are legally married)'}`}
-                   type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onFile('marriage')} />
-            <Field label={`3. Certificate of No Record ${form.lateBirthReg ? '(required)' : '(only if the birth certificate was late-registered)'}`}
-                   type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onFile('noRecord')} />
+            {form.marriedLegally && <Field label="2. Marriage Contract (required)" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onFile('marriage')} />}
+            {form.lateBirthReg && <Field label="3. Certificate of No Record (required)" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onFile('noRecord')} />}
           </fieldset>
           <p className={base.note}>On the day of the baptism, bring the hard copies (xerox) of all requirements and your payment receipt for verification.</p>
           <div className={base.actions}>
