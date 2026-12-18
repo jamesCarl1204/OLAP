@@ -4,6 +4,7 @@ import {
   dashboard, listApprovals, details, approve, reject, listRequests, calendar,
   getProfile, updateProfile, changePassword, getAnalytics, getPriestFile,
 } from '../controllers/priestController.js';
+import { requirePermission } from '../middleware/permissionMiddleware.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('priest', 'admin'));
@@ -20,5 +21,6 @@ router.get('/files/:id', getPriestFile);
 router.get('/profile', getProfile);
 router.put('/profile', updateProfile);
 router.put('/profile/password', changePassword);
-
+router.post('/approvals/:kind/:id/approve', requirePermission('approvals.decide'), approve);
+router.post('/approvals/:kind/:id/reject', requirePermission('approvals.decide'), reject);
 export default router;

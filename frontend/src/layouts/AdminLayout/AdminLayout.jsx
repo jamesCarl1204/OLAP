@@ -5,28 +5,28 @@ import styles from '../StaffLayout/StaffLayout.module.css';
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: 'fa-solid fa-house', end: true },
-  { to: '/admin/users', label: 'User Management', icon: 'fa-solid fa-users', count: true },
+  { to: '/admin/users', label: 'User Management', icon: 'fa-solid fa-users', badge: 'pendingAccounts' },
   { to: '/admin/roles', label: 'Roles & Permissions', icon: 'fa-solid fa-user-shield' },
   { to: '/admin/settings', label: 'System Settings', icon: 'fa-solid fa-gear' },
   { to: '/admin/logs', label: 'Activity Logs', icon: 'fa-solid fa-clock-rotate-left' },
   { to: '/admin/reports', label: 'Reports', icon: 'fa-solid fa-chart-column' },
-  { to: '/admin/backup', label: 'Backup & Security', icon: 'fa-solid fa-shield-halved' },
-  { to: '/admin/announcements', label: 'Announcements', icon: 'fa-solid fa-bullhorn' }
+  { to: '/admin/emails', label: 'Email Outbox', icon: 'fa-solid fa-envelope', badge: 'failedEmails' },
 ];
 
 const initials = (name) => String(name || 'Admin').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 export default function AdminLayout() {
-  const auth = useOutletContext(); // { user } from ProtectedRoute
-  const [pending, setPending] = useState(0);
+  const auth = useOutletContext();
+  const [counts, setCounts] = useState({});
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
   const refreshCount = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/dashboard', { credentials: 'include' });
-      if (res.ok) setPending((await res.json()).stats.pendingRequests);
-    } catch { /* offline: keep old count */ }
+      // x-background: hindi nito pinapahaba ang session timeout
+      const res = await fetch('/api/admin/dashboard', { credentials: 'include', headers: { 'x-background': '1' } });
+      if (res.ok) setCounts((await res.json()).stats);
+    } catch { /* offline */ }
   }, []);
   useEffect(() => {
     refreshCount();
@@ -52,10 +52,10 @@ export default function AdminLayout() {
             <NavLink key={n.to} to={n.to} end={n.end} onClick={close}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
               <i className={n.icon} /> {n.label}
-              {n.count && pending > 0 && <span className={styles.count}>{pending}</span>}
+              {n.badge && counts[n.badge] > 0 && <span className={styles.count}>{counts[n.badge]}</span>}
             </NavLink>
           ))}
-         </nav>
+        </nav>
 
         <div className={styles.user}>
           <span className={styles.avatar}>{initials(auth?.user?.full_name)}</span>
@@ -70,7 +70,8 @@ export default function AdminLayout() {
 
       {open && <div className={styles.backdrop} onClick={close} />}
 
-      <div className={styles.main}>
+      {/* app-main: kailangan para sa print styles (global.css) */}
+      <div className={`${styles.main} app-main`}>
         <header className={styles.top}>
           <button className={styles.burger} onClick={() => setOpen(true)} aria-label="Open menu"><i className="fa-solid fa-bars" /></button>
           <span className={styles.topTitle}>Our Lady of the Airways Parish</span>

@@ -1,17 +1,16 @@
 import { storeFile, removeStored } from './fileStorage.js';
 import { REF_CODES } from '../utils/reference.js';
 import { createCertificateRequest } from '../models/requestModel.js';
+import { getFees } from './settingsService.js';
 
 export class ValidationError extends Error {}
 const bad = (message) => { throw new ValidationError(message); };
 
 // TODO: keep fees in sync with src/data/certificates.js (the server decides the fee, never the client).
-const BAPTISMAL_FEE = 100;
-const NO_RECORD_FEE = 100;
-const CONFIRMATION_PURPOSES = {
-  records: { label: 'Records / Personal Copy', fee: 100 },
-  marriage: { label: 'Marriage', fee: 200 },
-};
+const confirmationPurposes = (fees) => ({
+  records: { label: 'Records / Personal Copy', fee: fees.fee_confirmation_records },
+  marriage: { label: 'Marriage', fee: fees.fee_confirmation_marriage },
+});
 const BAPTISMAL_PURPOSES = [
   'Records / Personal Copy', 'First Communion', 'School Requirements',
   'Marriage', 'Travel / Visa', 'Late Registration of Birth Certificate',
@@ -37,7 +36,7 @@ function sniff(buf) {
 }
 
 // ---- per-type rules: each returns the "person" part or throws ValidationError ----
-function parseBaptismal(b) {
+function parseBaptismal(b, fees) {
   const fullName = upper(b.fullName);
   const father = upper(b.father);
   const mother = upper(b.mother);
@@ -54,16 +53,16 @@ function parseBaptismal(b) {
 
   return {
     subject_name: fullName, father_name: father, mother_name: mother,
-    birth_date: dob, birth_place: pob, event_date: baptismDate, purpose, fee: BAPTISMAL_FEE,
+    birth_date: dob, birth_place: pob, event_date: baptismDate, purpose, fee: BAPTISMAL_FEE, purpose, fee:fees.fee_baptismal
   };
 }
 
-function parseConfirmation(b) {
+function parseConfirmation(b, fees) {
   const fullName = upper(b.fullName);
   const father = upper(b.father);
   const mother = upper(b.mother);
   const confirmationDate = text(b.confirmationDate, 10) || null;
-  const purpose = CONFIRMATION_PURPOSES[text(b.purposeId, 20)];
+  const purpose = confirmationPurposes(fees)[text(b.purposeId, 20)];
 
   if (!fullName || !father || !mother) bad('Complete the name and the names of the parents.');
   if (confirmationDate && (!validDate(confirmationDate) || confirmationDate > todayStr()))
@@ -77,7 +76,7 @@ function parseConfirmation(b) {
 }
 
 // Certificate of No Record. Only the baptism form asks for date / place of birth.
-const parseNoRecord = (askBirth) => (b) => {
+const parseNoRecord = (askBirth) => (b, fees) => {
   const fullName = upper(b.fullName);
   const father = upper(b.father);
   const mother = upper(b.mother);
@@ -99,7 +98,7 @@ const parseNoRecord = (askBirth) => (b) => {
     subject_name: fullName, father_name: father, mother_name: mother,
     birth_date: dob, birth_place: pob, event_date: null, purpose: null,
     destination_church: church, destination_city: city, requester_name: requester,
-    fee: NO_RECORD_FEE,
+    fee: NO_RECORD_FEE, fee: fees.fee_no_record
   };
 };
 
@@ -144,8 +143,9 @@ function parseCommon(b, file) {
 export async function submitCertificateRequest(kind, body, file) {
   const cfg = KINDS[kind];
   if (!cfg) throw new Error(`Unknown request kind: ${kind}`);
+  const fees = await getFees();
+  const person = cfg.parse(body, fees);
 
-  const person = cfg.parse(body);
   const { contact, payment, proofType } = parseCommon(body, file);
   const stored = proofType ? await storeFile(file, proofType, 'payment-proofs') : null;
   try {

@@ -1,10 +1,10 @@
-import path from 'node:path';
 import * as S from '../services/adminService.js';
 import { HttpError } from '../services/certificateWorkflow.js';
-import { getObject } from '../services/fileStorage.js';
-import { getReports } from './reportController.js';
+import { adminReport } from '../services/adminReportService.js';
+import { buildReportXlsx, buildReportPdf } from '../services/reportExport.js';
+import { buildLogsPdf } from '../services/logPdf.js';
+import { logActivity } from '../utils/activityLog.js';
 
-// HttpError -> JSON with its status. Anything else goes to the 500 handler in app.js (Express 5).
 const handle = (fn) => async (req, res) => {
   try { await fn(req, res); } catch (e) {
     if (e instanceof HttpError) return res.status(e.status).json({ message: e.message });
@@ -18,6 +18,7 @@ const idOf = (req) => {
 };
 const who = (req) => [req.auth.sub, req.ip];
 const ok = (res) => res.json({ ok: true });
+const stamp = () => new Date().toISOString().slice(0, 10);
 
 export const dashboard = handle(async (_q, res) => res.json(await S.dashboard()));
 
@@ -30,7 +31,6 @@ export const resetPassword = handle(async (req, res) => { await S.resetPassword(
 export const listAccountRequests = handle(async (_q, res) => res.json(await S.listAccountRequests()));
 export const approveRequest = handle(async (req, res) => res.json(await S.approveAccountRequest(idOf(req), req.body, ...who(req))));
 export const rejectRequest = handle(async (req, res) => { await S.rejectAccountRequest(idOf(req), req.body, ...who(req)); ok(res); });
-// Public route (see authRoutes.js)
 export const submitAccountRequest = handle(async (req, res) => { await S.submitAccountRequest(req.body); res.status(201).json({ ok: true }); });
 
 export const getPermissions = handle(async (_q, res) => res.json(await S.getPermissions()));
@@ -40,16 +40,32 @@ export const getSettings = handle(async (_q, res) => res.json(await S.getSetting
 export const updateSettings = handle(async (req, res) => res.json(await S.updateSettings(req.body, ...who(req))));
 
 export const listLogs = handle(async (req, res) => res.json(await S.listLogs(req.query)));
-export const reports = getReports;
-
-export const security = handle(async (_q, res) => res.json(await S.security()));
-export const createBackup = handle(async (req, res) => res.status(201).json(await S.createBackup(...who(req))));
-export const downloadBackup = handle(async (req, res) => {
-  const b = await S.getBackupFile(idOf(req), ...who(req));
-  const obj = await getObject(b.storage_key);
-  res.type('application/json');
-  res.set('Content-Disposition', `attachment; filename="${path.basename(b.storage_key)}"`);
+export const exportLogsPdf = handle(async (req, res) => {
+  const { rows, filters } = await S.logsForExport(req.query, ...who(req));
+  const buf = await buildLogsPdf(rows, filters);
+  res.type('application/pdf');
+  res.set('Content-Disposition', `attachment; filename="activity-logs-${stamp()}.pdf"`);
   res.set('Cache-Control', 'private, no-store');
-  obj.Body.on('error', () => res.destroy());
-  obj.Body.pipe(res);
+  res.send(buf);
 });
+
+export const reports = handle(async (req, res) => res.json(await adminReport(req.query)));
+export const exportReportPdf = handle(async (req, res) => {
+  const d = await adminReport(req.query);
+  const buf = await buildReportPdf(d);
+  await logActivity(req.auth.sub, 'report_exported', { type: 'report', ip: req.ip, details: `Exported PDF report ${d.range.from} to ${d.range.to}.` });
+  res.type('application/pdf');
+  res.set('Content-Disposition', `attachment; filename="parish-report-${stamp()}.pdf"`);
+  res.send(buf);
+});
+export const exportReportXlsx = handle(async (req, res) => {
+  const d = await adminReport(req.query);
+  const buf = await buildReportXlsx(d);
+  await logActivity(req.auth.sub, 'report_exported', { type: 'report', ip: req.ip, details: `Exported Excel report ${d.range.from} to ${d.range.to}.` });
+  res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.set('Content-Disposition', `attachment; filename="parish-report-${stamp()}.xlsx"`);
+  res.send(Buffer.from(buf));
+});
+
+export const listEmails = handle(async (req, res) => res.json(await S.listEmails(req.query)));
+export const resendEmail = handle(async (req, res) => res.json(await S.resendEmail(idOf(req), ...who(req))));

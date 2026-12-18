@@ -2,6 +2,7 @@ import { REF_CODES } from '../utils/reference.js';
 import { bad, text, upper, PHONE, EMAIL, validDate, localToday, sniff } from '../utils/validate.js';
 import { findActiveType, createMassIntention } from '../models/massModel.js';
 import { storeFile, removeStored } from './fileStorage.js';
+import { assertDateAvailable, getMassTimes } from './settingsService.js';
 
 const PAY_METHODS = ['gcash', 'pickup'];
 const CONSENT_VERSION = 'v1';
@@ -28,6 +29,10 @@ export async function submitMassIntention(body, file) {
   if (data.email && !EMAIL.test(data.email)) bad('Enter a valid email address.');
   if (!validDate(data.date) || data.date < localToday()) bad('Choose a valid preferred date.');
   if (!data.time) bad('Choose your preferred Mass time.');
+  await assertDateAvailable(data.date);
+  const massTimes = await getMassTimes();
+  if (massTimes.length && !massTimes.includes(data.time)) bad('Choose a valid Mass time.')
+
   if (b.consent !== 'true') bad('Please agree to the data privacy notice to continue.');
 
   const method = text(b.method, 20);

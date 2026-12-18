@@ -1,16 +1,20 @@
 import bcrypt from 'bcryptjs';
 import * as A from '../models/adminModel.js';
 import { summary } from '../models/reportModel.js';
+import { retryEmail } from '../models/staffModuleModel.js';
 import { HttpError } from './certificateWorkflow.js';
-import { putBuffer } from './fileStorage.js';
-import { text, EMAIL } from '../utils/validate.js';
+import { processOutbox } from './emailService.js';
+import { clearSettingsCache, getAll, num, lines, sessionMinutes } from './settingsService.js';
+import { text, validDate, EMAIL } from '../utils/validate.js';
 import { logActivity } from '../utils/activityLog.js';
 import { PERMISSIONS, effective } from '../utils/permissions.js';
+import { PARISH_FIELDS, GCASH_FIELDS, FEE_FIELDS, LONG_FIELDS, SESSION, ALL_KEYS } from '../utils/settingsSchema.js';
 
 const bad = (message, status = 400) => new HttpError(status, message);
 const ROLES = ['admin', 'staff', 'priest'];
+const asArray = (v) => (typeof v === 'string' ? JSON.parse(v) : v) || [];
 
-/* ---------------- helpers ---------------- */
+/* ---------- helpers ---------- */
 function cleanPassword(v) {
   const p = String(v ?? '');
   if (p.length < 8) throw bad('The password must be at least 8 characters.');
@@ -22,7 +26,7 @@ function cleanUser(b) {
   if (!ROLES.includes(role)) throw bad('Choose a valid role.');
   let name = text(b?.full_name, 255);
   if (name.length < 3) throw bad('Enter the full name.');
-  if (role === 'priest') name = name.toUpperCase(); // same as the priest profile page
+  if (role === 'priest') name = name.toUpperCase();
   const email = text(b?.email, 255).toLowerCase();
   if (!EMAIL.test(email)) throw bad('Enter a valid email address.');
   return { name, email, role };
@@ -33,16 +37,21 @@ async function mustUser(id) {
   return u;
 }
 
-/* ---------------- dashboard ---------------- */
+/* ---------- dashboard ---------- */
 const PENDING = {
   certificates: ['submitted', 'payment_check', 'record_check'],
   baptisms: ['pending'], masses: ['pending'], marriages: ['pending'],
+  funerals: ['submitted', 'for_physical_submission', 'under_verification', 'processing', 'pending_payment'],
 };
-const MODULE_LABEL = { certificates: 'Certificate requests', baptisms: 'Baptisms', masses: 'Mass Intentions', marriages: 'Marriage Bookings' };
+const MODULE_LABEL = {
+  certificates: 'Certificate requests', baptisms: 'Baptisms', masses: 'Mass Intentions',
+  marriages: 'Marriage Bookings', funerals: 'Burial & Mortuary',
+};
 
 export async function dashboard() {
-  const [users, pendingRequests, activity24, recent, report] = await Promise.all([
-    A.userStats(), A.countPendingRequests(), A.countLogsSince(24), A.listLogs({ limit: 8 }), summary(),
+  const [users, pendingAccounts, accountRequests, recent, report, revenue, failedEmails] = await Promise.all([
+    A.userStats(), A.countPendingAccountRequests(), A.listPendingAccountRequests(5),
+    A.listLogs({ limit: 8 }), summary(), A.revenueThisMonth(), A.countFailedEmails(),
   ]);
   const requests = Object.keys(PENDING).map((k) => {
     const o = report.byModule[k] || {};
@@ -52,10 +61,17 @@ export async function dashboard() {
       pending: PENDING[k].reduce((t, s) => t + (o[s] || 0), 0),
     };
   });
-  return { stats: { ...users, pendingRequests, activity24 }, requests, activities: recent.rows };
+  return {
+    stats: {
+      ...users, pendingAccounts, failedEmails, revenue,
+      totalRequests: requests.reduce((t, r) => t + r.total, 0),
+      pendingRequests: requests.reduce((t, r) => t + r.pending, 0),
+    },
+    requests, accountRequests, activities: recent.rows,
+  };
 }
 
-/* ---------------- users ---------------- */
+/* ---------- users ---------- */
 export async function listUsers() { return { users: await A.listUsers() }; }
 
 export async function createUser(b, actor, ip) {
@@ -99,10 +115,9 @@ export async function resetPassword(id, b, actor, ip) {
   await logActivity(actor, 'password_reset', { type: 'user', id, ip, details: `Password reset for ${cur.email}.` });
 }
 
-/* ---------------- account requests ---------------- */
+/* ---------- account requests ---------- */
 export async function listAccountRequests() { return { requests: await A.listAccountRequests() }; }
 
-// Public (no login): someone asks for an account.
 export async function submitAccountRequest(b) {
   const name = text(b?.full_name, 255);
   const email = text(b?.email, 255).toLowerCase();
@@ -134,12 +149,11 @@ export async function rejectAccountRequest(id, b, actor, ip) {
   await logActivity(actor, 'account_request_rejected', { type: 'account_request', id, ip, details: `Rejected account request of ${r.email}: ${why}` });
 }
 
-/* ---------------- roles & permissions ---------------- */
+/* ---------- roles & permissions ---------- */
 export async function getPermissions() {
   const rows = await A.listPermissionRows();
   return { permissions: PERMISSIONS, roles: { staff: effective('staff', rows), priest: effective('priest', rows) } };
 }
-
 export async function setPermission(b, actor, ip) {
   const role = text(b?.role, 20);
   const permission = text(b?.permission, 60);
@@ -150,97 +164,133 @@ export async function setPermission(b, actor, ip) {
   await logActivity(actor, 'permission_changed', { type: 'role', id: role, ip, details: `${allowed ? 'Granted' : 'Revoked'} "${permission}" for ${role}.` });
 }
 
-/* ---------------- system settings ---------------- */
-export const SETTING_FIELDS = [
-  { key: 'parish_name', label: 'Parish name' },
-  { key: 'parish_priest', label: 'Parish priest (signs certificates)', hint: 'Used on newly generated certificates.' },
-  { key: 'parish_address', label: 'Parish address' },
-  { key: 'parish_email', label: 'Parish email', type: 'email' },
-  { key: 'parish_phone', label: 'Telephone / mobile' },
-  { key: 'office_hours', label: 'Parish office hours' },
-  { key: 'gcash_number', label: 'Official GCash number' },
-  { key: 'gcash_name', label: 'Official GCash account name' },
-];
-
+/* ---------- system settings ---------- */
 export async function getSettings() {
-  return { fields: SETTING_FIELDS, values: await A.getSettings(SETTING_FIELDS.map((f) => f.key)) };
-}
-
-export async function updateSettings(b, actor, ip) {
-  const input = b?.values || {};
-  const current = await A.getSettings(SETTING_FIELDS.map((f) => f.key));
-  const changed = [];
-  for (const f of SETTING_FIELDS) {
-    if (!(f.key in input)) continue;
-    const value = text(input[f.key], 255);
-    if (f.key === 'parish_email' && value && !EMAIL.test(value)) throw bad('Enter a valid parish email.');
-    if ((current[f.key] ?? '') === value) continue;
-    await A.setSetting(f.key, value);
-    changed.push(f.key);
-  }
-  if (changed.length) await logActivity(actor, 'settings_updated', { type: 'settings', ip, details: `Changed: ${changed.join(', ')}.` });
-  return getSettings();
-}
-
-/* ---------------- logs ---------------- */
-export async function listLogs(q) {
-  const size = 50;
-  const page = Math.max(1, Number(q.page) || 1);
-  const [data, actions] = await Promise.all([
-    A.listLogs({ q: text(q.q, 100), action: text(q.action, 60), limit: size, offset: (page - 1) * size }),
-    A.logActions(),
-  ]);
-  return { ...data, actions, page, size };
-}
-
-/* ---------------- backup & security ---------------- */
-export async function security() {
-  const [stats, failed24, logins24, recent, last, tables, backups] = await Promise.all([
-    A.userStats(), A.countLogsSince(24, 'login_failed'), A.countLogsSince(24, 'login'),
-    A.recentLogins(5), A.lastDoneBackup(), A.tableSizes(), A.listBackups(),
-  ]);
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const checks = [
-    { label: 'JWT secret is long enough (32+ characters)', ok: (process.env.JWT_SECRET || '').length >= 32 },
-    { label: 'Server runs in production mode (secure cookies)', ok: process.env.NODE_ENV === 'production' },
-    { label: 'File / backup storage is configured', ok: !!(process.env.B2_BUCKET && process.env.B2_KEY_ID) },
-    { label: 'Email service is configured', ok: !!process.env.BREVO_API_KEY },
-    { label: 'At least 2 active Admin accounts', ok: stats.admins_active >= 2 },
-    { label: 'A backup was made in the last 7 days', ok: !!last && new Date(last.created_at).getTime() > weekAgo },
-  ];
+  const [stored, types] = await Promise.all([A.getSettings(ALL_KEYS), A.listBaptismTypes()]);
+  const values = { ...stored };
+  for (const f of FEE_FIELDS) values[f.key] = String(num(stored[f.key], f.def));
+  values[SESSION.key] = String(await sessionMinutes());
   return {
-    checks,
-    stats: { ...stats, failed24, logins24 },
-    recentLogins: recent,
-    database: { tables, totalBytes: tables.reduce((t, x) => t + x.bytes, 0) },
-    backups,
+    schema: { parish: PARISH_FIELDS, gcash: GCASH_FIELDS, fees: FEE_FIELDS, long: LONG_FIELDS, session: SESSION },
+    values,
+    baptismTypes: types.map((t) => ({
+      code: t.code, title: t.title, base: Number(t.base_fee), stipend: Number(t.stipend),
+      weekdays: asArray(t.weekdays), times: asArray(t.times),
+    })),
   };
 }
 
-// Logical backup: every table as JSON (password hashes are left out). Stored in the private bucket.
-export async function createBackup(actor, ip) {
-  const logId = await A.insertBackup(actor);
-  try {
-    const data = {}; const skipped = [];
-    for (const t of A.BACKUP_TABLES) {
-      try { data[t] = await A.exportTable(t); } catch { skipped.push(t); }
-    }
-    const body = Buffer.from(JSON.stringify({ created_at: new Date().toISOString(), skipped, tables: data }));
-    const key = `backups/olap-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-    await putBuffer(key, body, 'application/json');
-    await A.finishBackup(logId, { status: 'done', key, size: body.length, tables: Object.keys(data).length });
-    await logActivity(actor, 'backup_created', { type: 'backup', id: logId, ip, details: `Backup created (${Object.keys(data).length} tables).` });
-    return { id: logId };
-  } catch (e) {
-    console.error('Backup failed', e);
-    await A.finishBackup(logId, { status: 'failed', error: e.message });
-    throw bad('The backup failed. Check the server logs.', 500);
+const short = (v) => { const s = String(v ?? ''); return s.length > 40 ? `${s.slice(0, 40)}…` : s || '(empty)'; };
+
+export async function updateSettings(b, actor, ip) {
+  const input = b?.values || {};
+  const current = await A.getSettings(ALL_KEYS);
+  const next = {};
+
+  for (const f of [...PARISH_FIELDS, ...GCASH_FIELDS]) {
+    if (!(f.key in input)) continue;
+    const v = text(input[f.key], 255);
+    if (f.type === 'email' && v && !EMAIL.test(v)) throw bad('Enter a valid parish email.');
+    next[f.key] = v;
   }
+  for (const f of FEE_FIELDS) {
+    if (!(f.key in input)) continue;
+    const n = Number(input[f.key]);
+    if (!Number.isFinite(n) || n < 0 || n > 1000000) throw bad(`Enter a valid amount for "${f.label}".`);
+    next[f.key] = String(n);
+  }
+  for (const f of LONG_FIELDS) {
+    if (!(f.key in input)) continue;
+    const v = String(input[f.key] ?? '').replace(/\r/g, '').trim().slice(0, f.max);
+    if (f.key === 'blocked_dates') {
+      const wrong = lines(v).find((d) => !validDate(d));
+      if (wrong) throw bad(`"${wrong}" is not a valid date. Use YYYY-MM-DD.`);
+    }
+    next[f.key] = v;
+  }
+  if (SESSION.key in input) {
+    const n = Math.round(Number(input[SESSION.key]));
+    if (!(n >= SESSION.min && n <= SESSION.max)) throw bad(`Session timeout must be ${SESSION.min} to ${SESSION.max} minutes.`);
+    next[SESSION.key] = String(n);
+  }
+
+  // baptism types: fees, araw, oras
+  const types = await A.listBaptismTypes();
+  const byCode = Object.fromEntries(types.map((t) => [t.code, t]));
+  const typeWrites = [];
+  const changed = [];
+  for (const t of b?.baptismTypes || []) {
+    const cur = byCode[t.code];
+    if (!cur) continue;
+    const base = Number(t.base);
+    const stipend = Number(t.stipend);
+    const weekdays = [...new Set((t.weekdays || []).map(Number))].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort();
+    const times = [...new Set((t.times || []).map((x) => text(x, 20)).filter(Boolean))].slice(0, 10);
+    if (!(base >= 0 && base <= 1000000) || !(stipend >= 0 && stipend <= 1000000)) throw bad(`Enter valid fees for ${cur.title}.`);
+    if (!weekdays.length || !times.length) throw bad(`${cur.title}: choose at least one day and one time.`);
+    if (Number(cur.base_fee) !== base) changed.push(`${cur.title} fee: ${cur.base_fee} → ${base}`);
+    if (Number(cur.stipend) !== stipend) changed.push(`${cur.title} stipend: ${cur.stipend} → ${stipend}`);
+    if (JSON.stringify(asArray(cur.weekdays)) !== JSON.stringify(weekdays) || JSON.stringify(asArray(cur.times)) !== JSON.stringify(times))
+      changed.push(`${cur.title} schedule`);
+    typeWrites.push([cur.code, { base, stipend, weekdays, times }]);
+  }
+
+  const LONG = LONG_FIELDS.map((f) => f.key);
+  for (const [key, value] of Object.entries(next)) {
+    if ((current[key] ?? '') === value) continue;
+    await A.setSetting(key, value);
+    changed.push(LONG.includes(key) ? `${key} updated` : `${key}: ${short(current[key])} → ${short(value)}`);
+  }
+  for (const [code, v] of typeWrites) await A.updateBaptismType(code, v);
+
+  clearSettingsCache();
+  if (changed.length) await logActivity(actor, 'settings_updated', { type: 'settings', ip, details: `Changed: ${changed.join('; ')}.` });
+  return getSettings();
 }
 
-export async function getBackupFile(id, actor, ip) {
-  const b = await A.findBackup(id);
-  if (!b) throw bad('Backup not found.', 404);
-  await logActivity(actor, 'backup_downloaded', { type: 'backup', id, ip, details: `Downloaded backup #${id}.` });
-  return b;
+/* ---------- activity logs ---------- */
+function logFilters(q) {
+  const from = text(q.from, 10);
+  const to = text(q.to, 10);
+  if ((from && !validDate(from)) || (to && !validDate(to))) throw bad('Choose a valid date range.');
+  if (from && to && from > to) throw bad('The "From" date must not be later than the "To" date.');
+  const user = Number(q.user);
+  return { q: text(q.q, 100), action: text(q.action, 60), user: Number.isInteger(user) && user > 0 ? user : null, from: from || null, to: to || null };
 }
+
+export async function listLogs(q) {
+  const size = 50;
+  const page = Math.max(1, Number(q.page) || 1);
+  const [data, actions, users] = await Promise.all([
+    A.listLogs({ ...logFilters(q), limit: size, offset: (page - 1) * size }), A.logActions(), A.logUsers(),
+  ]);
+  return { ...data, actions, users, page, size };
+}
+
+export async function logsForExport(q, actor, ip) {
+  const f = logFilters(q);
+  const [{ rows, total }, u] = await Promise.all([A.listLogs({ ...f, limit: 2000 }), f.user ? A.findUser(f.user) : null]);
+  await logActivity(actor, 'logs_exported', { type: 'activity_log', ip, details: `Exported ${rows.length} log entries to PDF.` });
+  return { rows, total, filters: { ...f, userName: u?.full_name || null } };
+}
+
+/* ---------- email outbox ---------- */
+export async function listEmails(q) {
+  const status = ['sent', 'failed', 'queued'].includes(q.status) ? q.status : '';
+  const [emails, counts] = await Promise.all([A.listEmails({ status, q: text(q.q, 100) }), A.emailCounts()]);
+  return { emails, counts };
+}
+
+// Resend: ibalik sa queue, ipadala agad, tapos ibalik ang bagong status.
+export async function resendEmail(id, actor, ip) {
+  const e = await A.findEmail(id);
+  if (!e) throw bad('Email not found.', 404);
+  if (e.status !== 'failed') throw bad('Only failed emails can be resent.', 409);
+  if (!(await retryEmail(id))) throw bad('This email can no longer be resent.', 409);
+  await processOutbox();
+  const email = await A.findEmail(id);
+  await logActivity(actor, 'email_resent', { type: 'email', id, ip, details: `Resent email to ${e.to_email}: now ${email.status}.` });
+  return { email };
+}
+
+export { getAll as _settingsCache };

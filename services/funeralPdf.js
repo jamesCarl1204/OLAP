@@ -62,6 +62,8 @@ function burial(doc, W, r) {
 
 function mortuary(doc, W, r, priest) {
   const total = Number(r.fee_total);
+  const rate = Number(r.wake_nights) ? total / Number(r.wake_nights) : 0;
+
   fields(doc, [['PANGALAN NG NAMATAY', r.deceased_name]]);
   fields(doc, [['GULANG AT RELIHIYON', [r.deceased_age, r.deceased_religion].filter(Boolean).join(' / ')]]);
   fields(doc, [['ANAK / ASAWA NI', r.family_of]]);
@@ -79,7 +81,7 @@ function mortuary(doc, W, r, priest) {
   para(doc, W, [['Ako si, '], [r.contact_name, true], [' may '], [r.contact_age || '_____', true], [' taong gulang at naninirahan sa '], [r.contact_address, true],
     [' at nakikipagkasundo sa '], ['OUR LADY OF THE AIRWAYS PARISH', true], [' na kinakatawan ng Pari ng Parokya (Parish Priest) '], [priest, true], [' sa mga sumusunod:']]);
   para(doc, W, [['1. Na ang bangkay ni '], [r.deceased_name, true], [' ay ibuburol sa bisita pagbuburol ng '], ['OUR LADY OF THE AIRWAYS ', true], ['sa loob ng '], [String(r.wake_nights), true], [' gabi.']]);
-  para(doc, W, [['2. Na pumapayag ako sa halagang '], [`${totalInWords(MORTUARY_RATE)} (Php ${MORTUARY_RATE.toLocaleString('en-PH')}) `, true], ['na ibabayad sa bawat gabi ng pagbuburol.']]);
+  para(doc, W, [['2. Na pumapayag ako sa halagang '], [`${totalInWords(rate) ? `${totalInWords(rate)} ` : ''}(Php ${rate.toLocaleString('en-PH')}) `, true], ['na ibabayad sa bawat gabi ng pagbuburol.']]);
   para(doc, W, [['3. Na aking babayaran ang kabuuang halagang '], [`${totalInWords(total)} PISO (Php ${php(total)})`, true], [' bago magburol.']]);
   para(doc, W, [['4. Na sa araw ng paglilibing, ibibigay ko ang kabuuan ng halagang dapat bayaran, ang kulang sa naibigay na.']]);
   para(doc, W, [['5. '], ['NA PANANAGUTAN KO', true], [' ang pagpapasunod sa mga patakarang pamparokya tungkol sa pagbuburol sa '], ['BISITA', true]]);
