@@ -25,7 +25,7 @@ async function make(key, draw) {
   return { storage_key: key };
 }
 
-function header(doc, W, heading) {
+export function header(doc, W, heading) {
   drawLogo(doc, L);
   doc.font('Helvetica-Bold').fontSize(26).text('Our Lady of the Airways Parish', L, 52, { width: W, align: 'center' });
   doc.font('Helvetica').fontSize(9.5).text(
