@@ -79,7 +79,7 @@ export const BAPTISM_REMINDERS = [
   'Parents must arrive at least one (1) hour before the scheduled baptism.',
 ];
 
-// ---- Mass Intention (Mass Intention), per the draft process doc ----
+// ---- Mass Intention (Pamisa), per the draft process doc ----
 export const MASS_TYPES = [
   { id: 'thanksgiving', title: 'Thanksgiving', desc: 'For blessings, achievements, and answered prayers.' },
   { id: 'dead', title: 'For the Dead / Eternal Repose', desc: 'Prayer for deceased loved ones.' },
