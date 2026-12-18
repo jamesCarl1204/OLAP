@@ -33,7 +33,7 @@ const S = {
   seal: { width: '84px', height: '84px', border: '1px dashed #B08D4F', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontSize: '9px', color: '#8F6F38', textAlign: 'center', padding: '8px', boxSizing: 'border-box' },
 };
 
-// absolute URL para gumana pati sa print window
+// absolute URL so it also works in the print window
 const abs = (u) => (typeof window !== 'undefined' ? new URL(u, window.location.href).href : u);
 
 // "NICANOR PIEDAD JR." -> "Nicanor Piedad Jr."
