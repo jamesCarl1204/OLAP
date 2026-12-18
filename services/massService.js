@@ -2,7 +2,7 @@ import { REF_CODES } from '../utils/reference.js';
 import { bad, text, upper, PHONE, EMAIL, validDate, localToday, sniff } from '../utils/validate.js';
 import { findActiveType, createMassIntention } from '../models/massModel.js';
 import { storeFile, removeStored } from './fileStorage.js';
-import { assertDateAvailable, getMassTimes } from './settingsService.js';
+import { assertDateAvailable, getMassTimes } from './settingService.js';
 
 const PAY_METHODS = ['gcash', 'pickup'];
 const CONSENT_VERSION = 'v1';
