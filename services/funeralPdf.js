@@ -84,11 +84,11 @@ function mortuary(doc, W, r, priest) {
   para(doc, W, [['2. I agree to pay '], [`${totalInWords(rate) ? `${totalInWords(rate)} ` : ''}(Php ${rate.toLocaleString('en-PH')}) `, true], [' per night of the wake.']]);
   para(doc, W, [['3. I agree to pay the total amount of '], [`${totalInWords(total)} PESOS (PHP ${php(total)})`, true], [' before the wake begins.']]);
   para(doc, W, [['4. On the day of burial, I will settle the full amount due, including any remaining balance.']]);
-  para(doc, W, [['5. '], ['I AM RESPONSIBLE', true], [' for ensuring compliance with the parish mortuary rules at the '], ['BISITA', true]]);
+  para(doc, W, [['5. '], ['I AM RESPONSIBLE', true], [' for ensuring compliance with the parish mortuary rules at the '], ['MORTUARY HALL', true]]);
   para(doc, W, [['a. The '], ['Mortuary Hall', true], [' must be respected as a place of prayer at all times.']], 18);
   para(doc, W, [['b. All forms of gambling are prohibited inside the '], ['Mortuary Hall.', true]], 18);
   para(doc, W, [['c. Eating, drinking, and smoking are prohibited inside the '], ['Mortuary Hall.', true]], 18);
-  para(doc, W, [['d. No item may be removed from the '], ['Mortuary Hall ', true], ['nang walang kapahintulutan ng namamamahala nito.']], 18);
+  para(doc, W, [['d. No item may be removed from the '], ['Mortuary Hall ', true], ['without permission from the person in charge.']], 18);
   para(doc, W, [['6. Keep the inside and outside of the mortuary clean every day. Do not rely on superstitions.']]);
   para(doc, W, [['SIGNED BY THE PARTIES ', true], ['this agreement on the _______ day of _____________________.']]);
 
