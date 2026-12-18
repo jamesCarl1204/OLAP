@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { findById } from '../models/staffModel.js';
 import { signToken, COOKIE, cookieOpts } from '../services/authService.js';
-import { sessionMinutes } from '../services/settingsService.js';
+import { sessionMinutes } from '../services/settingService.js';
 
 export async function requireAuth(req, res, next) {
   const token = req.cookies?.olap_token;
