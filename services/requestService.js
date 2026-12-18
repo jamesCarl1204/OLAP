@@ -1,7 +1,7 @@
 import { storeFile, removeStored } from './fileStorage.js';
 import { REF_CODES } from '../utils/reference.js';
 import { createCertificateRequest } from '../models/requestModel.js';
-import { getFees } from './settingsService.js';
+import { getFees } from './settingService.js';
 
 export class ValidationError extends Error {}
 const bad = (message) => { throw new ValidationError(message); };
