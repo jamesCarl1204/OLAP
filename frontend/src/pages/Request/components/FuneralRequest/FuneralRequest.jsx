@@ -224,7 +224,7 @@ export default function FuneralRequest({ service }) {
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
           </fieldset>
 
-          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} additionalText="I also accept the terms of the Kasunduan (printed copy to be signed at the Parish Office)." />
+          <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} additionalText="I also accept the terms of the Mortuary Service Agreement (printed copy to be signed at the Parish Office)." />
           <div className={base.actions}>
             <Link to="/" className={base.back}>Cancel</Link>
             <button type="submit" className={base.primary}>Continue</button>
