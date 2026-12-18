@@ -94,7 +94,7 @@ export default function BaptismRegistration() {
       return setError('Enter the name and address of at least one pair of sponsors (Godfather and Godmother).');
     if (sponsors.some((s) => !s.name.trim() || !s.address.trim()))
       return setError('Complete the name and address of every sponsor, or remove the empty row.');
-    if (!/^(09|\+639)\d{9}$/.test(form.phone.replace(/[\s-]/g, '')))
+    if (!/^(09\d{9}|639\d{9})$/.test(form.phone.replace(/[\s-]/g, '')))
       return setError('Enter a valid mobile number, e.g. 0917 123 4567.');
     if (!form.conforme) return setError('Please confirm the Conforme to continue.');
     setForm({ ...form, sponsors });
