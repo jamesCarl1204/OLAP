@@ -4,7 +4,7 @@ import styles from './RequestPage.module.css';
 
 const OTHER_SERVICES = [
   { id: 'baptism-registration', title: 'Baptism Registration', desc: 'Register a child for an upcoming baptism schedule.', icon: 'fa-solid fa-water', to: '/register/baptism' },
-  { id: 'mass-intention', title: 'Mass Intention', desc: 'Submit an intention and choose your preferred Mass date and time.', icon: 'fa-solid fa-church', to: '/register/mass-intention' },
+  { id: 'mass-intention', title: 'Mass Intention (Pamisa)', desc: 'Submit an intention and choose your preferred Mass date and time.', icon: 'fa-solid fa-church', to: '/register/mass-intention' },
   { id: 'marriage-inquiry', title: 'Marriage Booking', desc: 'Send an inquiry to the Parish Office about booking a marriage ceremony.', icon: 'fa-solid fa-ring', to: '/marriage-inquiry' },
   { id: 'burial', title: 'Burial Service', desc: 'Submit a request for parish burial services.', icon: 'fa-solid fa-cross', to: '/register/burial' },
   { id: 'mortuary', title: 'Mortuary Service', desc: 'Request use of the parish mortuary service.', icon: 'fa-solid fa-house', to: '/register/mortuary' },
