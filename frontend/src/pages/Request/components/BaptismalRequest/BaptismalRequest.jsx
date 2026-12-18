@@ -75,7 +75,7 @@ export default function BaptismalRequest() {
     if (submitting) return;
     if (!pay.method) return setError('Select a payment method.');
     if (pay.method === 'gcash' && !pay.proof) return setError('Upload your proof of payment.');
-    if (pay.method === 'gcash' && !/^(09\\d{9}|639\\d{9})$/.test(pay.gcashNumber.replace(/[\\s-]/g, ''))) return setError("Enter a valid GCash number, e.g. 0917 123 4567 or 639171234567.");
+    if (pay.method === 'gcash' && !/^(09\d{9}|639\d{9})$/.test(pay.gcashNumber.replace(/[\s-]/g, ''))) return setError("Enter a valid GCash number, e.g. 0917 123 4567 or 639171234567.");
 
     setError('');
     setSubmitting(true);
