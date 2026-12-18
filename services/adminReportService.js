@@ -1,5 +1,5 @@
 import { analytics } from './analyticsService.js';
-import * as R from '../models/adminReportModel.js';
+import * as R from '../routes/adminReportModel.js';
 
 const SERVICE = { certificates: 'Certificate requests', baptisms: 'Baptisms', masses: 'Mass Intentions', marriages: 'Marriage Bookings', funerals: 'Burial & Mortuary' };
 const METHOD = { gcash: 'GCash', pickup: 'Cash / on pickup' };
