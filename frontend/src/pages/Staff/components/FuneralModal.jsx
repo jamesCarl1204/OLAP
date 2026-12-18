@@ -49,7 +49,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
         <div className={styles.kv}>
           <KV label="Age" value={f.deceased_age} />
           {burial ? <KV label="Sex" value={f.deceased_sex} /> : <KV label="Religion" value={f.deceased_religion} />}
-          <KV label={burial ? 'Husband/Wife / Parents' : 'Anak / Asawa ni'} value={f.family_of} />
+          <KV label={burial ? 'Husband/Wife / Parents' : 'Child / Spouse of'} value={f.family_of} />
           <KV label="Cause of death" value={f.death_cause} />
           <KV label="Date of death" value={`${fmtDate(f.death_date)}${f.death_time ? ` · ${f.death_time}` : ''}`} />
           {burial ? <>
@@ -62,7 +62,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
           </>}
         </div>
 
-        <h3 className={styles.sect}><i className="fa-solid fa-address-book" /> {burial ? 'Person responsible' : 'Kinatawan ng pamilya'}</h3>
+        <h3 className={styles.sect}><i className="fa-solid fa-address-book" /> {burial ? 'Person responsible' : 'Family representative'}</h3>
         <div className={styles.kv}>
           <KV label="Name" value={f.contact.name} />
           {!burial && <KV label="Relasyon" value={`${f.contact.relation} (${f.contact.age} yrs old)`} />}
@@ -145,7 +145,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
               <button type="button" className={styles.btnDanger} disabled={busy} onClick={() => withReason('reject', 'Reason for rejecting this request (sent by email):', 'Reject request', true)}><i className="fa-solid fa-ban" /> Reject</button>
               <button type="button" className={styles.btnGhost} disabled={busy} onClick={() => withReason('cancel', 'Reason for cancelling (optional):', 'Cancel request', false)}>Cancel request</button>
             </div>
-            {verifying && <p className={styles.note} style={{ marginTop: '0.6rem' }}>Confirm needs: {burial ? 'verified Death Certificate, confirmed schedule, assigned priest' : 'verified Kasunduan'} and a recorded payment.</p>}
+            {verifying && <p className={styles.note} style={{ marginTop: '0.6rem' }}>Confirm needs: {burial ? 'verified Death Certificate, confirmed schedule, assigned priest' : 'verified Mortuary Service Agreement'} and a recorded payment.</p>}
           </>
         )}
 
