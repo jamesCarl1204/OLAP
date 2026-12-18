@@ -92,7 +92,7 @@ export default function SettingsPage() {
           {tab === 'fees' && (
             <>
               <h2><i className="fa-solid fa-peso-sign" /> Service fees</h2>
-              <p className={styles.note} style={{ marginBottom: '1rem' }}>Kapag may binago dito, agad na ito ang makikita (at sisingilin) sa mga request form.</p>
+              <p className={styles.note} style={{ marginBottom: '1rem' }}>Any changes made here will take effect immediately and will be reflected in the request forms, including applicable fees.</p>
               <div className={styles.formGrid}>
                 {sc.fees.map((f) => (
                   <label key={f.key}><span>{f.label} (₱)</span>
