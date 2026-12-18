@@ -59,7 +59,7 @@ export const SERVICES = [
   },
   {
     id: 'mass-intention',
-    title: 'Mass Intention',
+    title: 'Pamisa / Mass Intention',
     navLabel: 'Mass Intention',
     desc: 'Request a Mass Intention.',
     badge: 'Parish Service',
