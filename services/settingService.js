@@ -34,7 +34,7 @@ export async function assertDateAvailable(date) {
 
 const asArray = (v) => (typeof v === 'string' ? JSON.parse(v) : v) || [];
 
-// Public (walang login): ito ang binabasa ng request forms.
+// Public endpoint (no login required): request forms read this configuration.
 export async function publicConfig() {
   const [s, types, fees, massTimes, blockedDates] = await Promise.all([
     getAll(), A.listBaptismTypes(), getFees(), getMassTimes(), getBlockedDates(),
