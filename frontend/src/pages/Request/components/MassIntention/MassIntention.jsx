@@ -138,7 +138,7 @@ export default function MassIntention() {
           <fieldset>
             <legend>A. Requestor</legend>
             <Field label="Full name of requestor" name="requestor" value={form.requestor} onChange={setUpper} required autoComplete="off" />
-            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required />
+            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required />
             <Field label="Email address (optional)" type="email" name="email" value={form.email} onChange={setText} placeholder="marites@email.com" hint="Your confirmation can be sent here." />
           </fieldset>
           <fieldset>
