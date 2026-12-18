@@ -172,7 +172,7 @@ export default function FuneralRequest({ service }) {
             <legend>Account / Contact Details</legend>
             <Field label="Person Responsible for Account" name="contactName" value={form.contactName} onChange={setUpper} required />
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
-            <Field label="Contact Number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Used for contact purposes only." />
+            <Field label="Contact Number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required hint="Used for contact purposes only." />
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
           </fieldset>
 
@@ -219,7 +219,7 @@ export default function FuneralRequest({ service }) {
               <Field label="Relationship to deceased" name="relation" value={form.relation} onChange={setUpper} required />
               <Field label="Representative's age" name="contactAge" value={form.contactAge} onChange={setText} inputMode="numeric" required />
             </div>
-            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required hint="Used for contact purposes only." />
+            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required hint="Used for contact purposes only." />
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} required hint="Email updates are sent here." />
             <Field label="Address" name="address" value={form.address} onChange={setUpper} required />
           </fieldset>
@@ -265,7 +265,7 @@ export default function FuneralRequest({ service }) {
                 hint="JPG, PNG, or PDF. Max 5 MB. You can also upload it later using the link on the next page." />
               {pay.proof && (
                 <>
-                  <Field label="Sender's GCash number" type="tel" name="gcashNumber" value={pay.gcashNumber} onChange={setPayField} placeholder="09XX XXX XXXX" required />
+                  <Field label="Sender's GCash number" type="tel" name="gcashNumber" value={pay.gcashNumber} onChange={setPayField} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required />
                   <Field label="Sender's account name" name="gcashName" value={pay.gcashName} onChange={(e) => setPay({ ...pay, gcashName: e.target.value.toUpperCase() })} required />
                 </>
               )}
