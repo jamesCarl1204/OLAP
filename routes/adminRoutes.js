@@ -3,7 +3,7 @@ import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
 import * as C from '../controllers/adminController.js';
 
 const router = Router();
-router.use(requireAuth, requireRole('admin')); // Admin lang: user management, settings, atbp.
+router.use(requireAuth, requireRole('admin')); // Admin only: user management, settings, and other administrative features.
 
 router.get('/dashboard', C.dashboard);
 
@@ -23,7 +23,7 @@ router.put('/permissions', C.setPermission);
 router.get('/settings', C.getSettings);
 router.put('/settings', C.updateSettings);
 
-// Logs: GET lang. Walang edit/delete route kahit para sa Admin.
+// Logs: GET only. No edit or delete route is available, even to Admins.
 router.get('/logs', C.listLogs);
 router.get('/logs/export.pdf', C.exportLogsPdf);
 
