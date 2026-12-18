@@ -66,7 +66,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
         <div className={styles.kv}>
           <KV label="Name" value={f.contact.name} />
           {!burial && <KV label="Relasyon" value={`${f.contact.relation} (${f.contact.age} yrs old)`} />}
-          <KV label="Phone (SMS)" value={f.contact.phone} />
+          <KV label="Contact number" value={f.contact.phone} />
           <KV label="Email" value={f.contact.email} />
           <KV label="Address" value={f.contact.address} />
         </div>
@@ -125,7 +125,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
                 <i className="fa-solid fa-circle-check" /> {method === 'gcash' ? 'Verify GCash payment' : 'Record cash received'}
               </button>
               {pay.status === 'for_verification' && (
-                <button type="button" className={styles.btnDanger} disabled={busy} onClick={() => withReason('reject-payment', 'Reason for rejecting this proof of payment (sent by email and SMS):', 'Reject payment', true)}>
+                <button type="button" className={styles.btnDanger} disabled={busy} onClick={() => withReason('reject-payment', 'Reason for rejecting this proof of payment (sent by email):', 'Reject payment', true)}>
                   <i className="fa-solid fa-circle-xmark" /> Reject proof
                 </button>
               )}
@@ -142,7 +142,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
               {f.status === 'pending_payment' && <button type="button" className={styles.btnGhost} disabled={busy} onClick={() => run('set-status', { to: 'processing' })}>Back to processing</button>}
               {verifying && <button type="button" className={styles.btn} disabled={busy} onClick={() => run('confirm')}><i className="fa-solid fa-circle-check" /> Confirm request</button>}
               {f.status === 'confirmed' && <button type="button" className={styles.btn} disabled={busy} onClick={() => run('complete')}><i className="fa-solid fa-flag-checkered" /> Mark completed (service conducted)</button>}
-              <button type="button" className={styles.btnDanger} disabled={busy} onClick={() => withReason('reject', 'Reason for rejecting this request (sent by email and SMS):', 'Reject request', true)}><i className="fa-solid fa-ban" /> Reject</button>
+              <button type="button" className={styles.btnDanger} disabled={busy} onClick={() => withReason('reject', 'Reason for rejecting this request (sent by email):', 'Reject request', true)}><i className="fa-solid fa-ban" /> Reject</button>
               <button type="button" className={styles.btnGhost} disabled={busy} onClick={() => withReason('cancel', 'Reason for cancelling (optional):', 'Cancel request', false)}>Cancel request</button>
             </div>
             {verifying && <p className={styles.note} style={{ marginTop: '0.6rem' }}>Confirm needs: {burial ? 'verified Death Certificate, confirmed schedule, assigned priest' : 'verified Kasunduan'} and a recorded payment.</p>}
