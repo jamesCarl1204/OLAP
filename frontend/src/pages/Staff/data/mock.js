@@ -79,3 +79,25 @@ export const BAPTISMS = [];
 
 // TODO: seed from API
 export const MASSES = [];
+
+// =====================================================================
+// Burial & Mortuary Services
+// =====================================================================
+export const FUNERAL_STATUS = {
+  submitted:               { label: 'Submitted',               tone: 'info' },
+  for_physical_submission: { label: 'For Physical Submission', tone: 'info' },
+  under_verification:      { label: 'Under Verification',      tone: 'warn' },
+  processing:              { label: 'Processing',              tone: 'warn' },
+  pending_payment:         { label: 'Pending Payment',         tone: 'warn' },
+  confirmed:               { label: 'Confirmed',               tone: 'ok' },
+  completed:               { label: 'Completed',               tone: 'done' },
+  rejected:                { label: 'Rejected',                tone: 'bad' },
+  cancelled:               { label: 'Cancelled',               tone: 'muted' },
+};
+export const FUNERAL_PAY = {
+  unpaid:           { label: 'Unpaid',           tone: 'muted' },
+  for_verification: { label: 'For Verification', tone: 'info' },
+  paid:             { label: 'Paid',             tone: 'ok' },
+  rejected:         { label: 'Rejected',         tone: 'bad' },
+};
+export const FUNERAL_LABEL = { burial: 'Burial Service', mortuary: 'Mortuary Service' };

@@ -15,7 +15,8 @@ const NAV = [
   { to: '/staff/records', label: 'Records', icon: 'fa-solid fa-book-bible' },
   { to: '/staff/reports', label: 'Reports', icon: 'fa-solid fa-chart-column' },
   { to: '/staff/emails', label: 'Email Outbox', icon: 'fa-solid fa-envelope' },
-  { to: '/staff/announcements', label: 'Announcements', icon: 'fa-solid fa-bullhorn' }
+  { to: '/staff/announcements', label: 'Announcements', icon: 'fa-solid fa-bullhorn' },
+    { to: '/staff/funerals', label: 'Burial & Mortuary', icon: 'fa-solid fa-place-of-worship' },
 ];
 
 export default function StaffLayout() {

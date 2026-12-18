@@ -6,6 +6,7 @@ const TABLES = {
   baptisms: 'baptism_registrations',
   masses: 'mass_intentions',
   marriages: 'marriage_bookings',
+    funerals: 'funeral_requests',
 };
 
 export async function summary() {
@@ -30,21 +31,22 @@ export async function summary() {
   return { byModule, monthly, pay, types };
 }
 
-// Payments of baptism, mass, and marriage (certificate payments have their own page).
 export async function servicePayments() {
   const [rows] = await pool.query(
     `SELECT p.id, p.method, p.amount, p.status, p.sender_gcash_number, p.sender_account_name,
             p.gcash_reference_no, p.proof_file_id,
             CASE WHEN p.baptism_id IS NOT NULL THEN 'baptism'
-                 WHEN p.mass_id IS NOT NULL THEN 'mass' ELSE 'marriage' END AS kind,
-            COALESCE(b.id, m.id, w.id) AS ref_id,
-            COALESCE(b.reference_no, m.reference_no, w.reference_no) AS reference_no,
-            COALESCE(CONCAT_WS(' ', b.child_given, b.child_surname), m.requestor_name,
+                 WHEN p.mass_id IS NOT NULL THEN 'mass'
+                 WHEN p.funeral_id IS NOT NULL THEN 'funeral' ELSE 'marriage' END AS kind,
+            COALESCE(b.id, m.id, f.id, w.id) AS ref_id,
+            COALESCE(b.reference_no, m.reference_no, f.reference_no, w.reference_no) AS reference_no,
+            COALESCE(CONCAT_WS(' ', b.child_given, b.child_surname), m.requestor_name, f.deceased_name,
                      CONCAT(w.groom_name, ' & ', w.bride_name)) AS name,
-            COALESCE(b.submitted_at, m.submitted_at, w.submitted_at) AS submitted_at
+            COALESCE(b.submitted_at, m.submitted_at, f.submitted_at, w.submitted_at) AS submitted_at
      FROM payments p
      LEFT JOIN baptism_registrations b ON b.id = p.baptism_id
      LEFT JOIN mass_intentions m ON m.id = p.mass_id
+     LEFT JOIN funeral_requests f ON f.id = p.funeral_id
      LEFT JOIN marriage_bookings w ON w.id = p.marriage_id
      WHERE p.request_id IS NULL
      ORDER BY submitted_at DESC

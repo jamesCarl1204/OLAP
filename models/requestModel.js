@@ -87,11 +87,12 @@ export async function listLinkedRecords() {
 
 export async function listEmailRows() {
   const [rows] = await pool.query(
-    `SELECT o.id, o.request_id, o.baptism_id, o.mass_id,
-            COALESCE(c.reference_no, b.reference_no, m.reference_no) AS reference_no,
+    `SELECT o.id, o.request_id, o.baptism_id, o.mass_id, o.funeral_id,
+            COALESCE(c.reference_no, b.reference_no, m.reference_no, f.reference_no) AS reference_no,
             CASE
               WHEN o.baptism_id IS NOT NULL THEN 'baptism'
               WHEN o.mass_id IS NOT NULL THEN 'mass'
+              WHEN o.funeral_id IS NOT NULL THEN 'funeral'
               ELSE 'certificate'
             END AS kind,
             o.to_email, o.template_key, o.subject,
@@ -100,6 +101,7 @@ export async function listEmailRows() {
      LEFT JOIN certificate_requests c ON c.id = o.request_id
      LEFT JOIN baptism_registrations b ON b.id = o.baptism_id
      LEFT JOIN mass_intentions m ON m.id = o.mass_id
+     LEFT JOIN funeral_requests f ON f.id = o.funeral_id
      ORDER BY o.queued_at DESC, o.id DESC`);
   return rows;
 }

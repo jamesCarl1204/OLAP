@@ -7,7 +7,9 @@ import { approvedIds } from '../controllers/priestController.js';
 import { requirePermission } from '../middleware/permissionMiddleware.js';
 import * as N from '../controllers/announcementController.js';
 import { handleAnnouncementUpload } from '../middleware/uploadProof.js';
+import { listFunerals, actFuneral, staffFormPdf } from '../controllers/funeralController.js';
 
+const funerals = requirePermission('funerals.manage');
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
 const manage = requirePermission('announcements.manage');
@@ -31,4 +33,8 @@ router.get('/records', listRecords);
 router.get('/reports', getReports);
 router.get('/payments', listPayments);
 router.get('/priest-approvals', approvedIds);
+router.get('/funerals', funerals, listFunerals);
+router.post('/funerals/:id/:action', funerals, actFuneral);
+router.get('/funerals/:id/form.pdf', funerals, staffFormPdf);
+
 export default router;

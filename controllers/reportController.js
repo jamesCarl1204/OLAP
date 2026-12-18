@@ -30,7 +30,7 @@ export async function getReports(_req, res) {
     payments,
     certTypes: types.map((t) => ({ type: t.certificate_type, n: Number(t.n) })),
     months: lastSixMonths().map((ym) => ({
-      ym, certificates: 0, baptisms: 0, masses: 0, marriages: 0, ...(monthly[ym] || {}),
+    ym, certificates: 0, baptisms: 0, masses: 0, marriages: 0, funerals: 0, ...(monthly[ym] || {}),
     })),
   });
 }
