@@ -57,8 +57,8 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
             <KV label="Place of burial" value={f.burial_place} />
             <KV label="Sacraments" value={SACRAMENTS.filter((s) => f.sacraments[s.key]).map((s) => s.label).join(', ') || 'None marked'} />
           </> : <>
-            <KV label="Pagbuburol" value={`${fmtDate(f.wake_date)} · ${f.wake_nights} gabi`} />
-            <KV label="Paglilibing" value={fmtDate(f.burial_date)} />
+            <KV label="Wake" value={`${fmtDate(f.wake_date)} · ${f.wake_nights} nights`} />
+            <KV label="Burial" value={fmtDate(f.burial_date)} />
           </>}
         </div>
 
@@ -71,7 +71,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
           <KV label="Address" value={f.contact.address} />
         </div>
 
-        <h3 className={styles.sect}><i className="fa-solid fa-file-circle-check" /> {burial ? 'Death Certificate' : 'Kasunduan'}</h3>
+        <h3 className={styles.sect}><i className="fa-solid fa-file-circle-check" /> {burial ? 'Death Certificate' : 'Mortuary Service Agreement'}</h3>
         <div className={styles.cardHead} style={{ marginBottom: 0 }}>
           <span>{f.docs_verified ? 'Verified' : 'Not yet verified'}{burial ? ' (original is returned, photocopy is kept)' : ''}</span>
           <Badge tone={f.docs_verified ? 'ok' : 'muted'}>{f.docs_verified ? 'Verified' : 'Pending'}</Badge>
@@ -80,7 +80,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
           <div className={styles.row}>
             {f.status === 'for_physical_submission'
               ? <button type="button" className={styles.btn} disabled={busy} onClick={() => run('receive-documents')}><i className="fa-solid fa-inbox" /> Printed form received</button>
-              : <button type="button" className={styles.btn} disabled={busy} onClick={() => run('verify-docs')}><i className="fa-solid fa-circle-check" /> Mark {burial ? 'Death Certificate' : 'Kasunduan'} verified</button>}
+              : <button type="button" className={styles.btn} disabled={busy} onClick={() => run('verify-docs')}><i className="fa-solid fa-circle-check" /> Mark {burial ? 'Death Certificate' : 'Mortuary Service Agreement'} verified</button>}
           </div>
         )}
 
@@ -88,7 +88,7 @@ export default function FuneralModal({ f, events, onClose, onChanged }) {
           <>
             <h3 className={styles.sect}><i className="fa-solid fa-calendar-days" /> Schedule{burial ? ' & assigned priest' : ''}</h3>
             <div className={styles.formGrid}>
-              <label><span>{burial ? 'Confirmed burial date' : 'Confirmed pagbuburol date'}</span><input className={styles.input} type="date" value={sched.date} onChange={(e) => setSched({ ...sched, date: e.target.value })} /></label>
+              <label><span>{burial ? 'Confirmed burial date' : 'Confirmed wake date'}</span><input className={styles.input} type="date" value={sched.date} onChange={(e) => setSched({ ...sched, date: e.target.value })} /></label>
               <label><span>Confirmed time</span><input className={styles.input} type="time" value={sched.time} onChange={(e) => setSched({ ...sched, time: e.target.value })} /></label>
               {burial && <label><span>Assigned priest</span><input className={styles.input} value={sched.priest} onChange={(e) => setSched({ ...sched, priest: e.target.value })} /></label>}
             </div>
