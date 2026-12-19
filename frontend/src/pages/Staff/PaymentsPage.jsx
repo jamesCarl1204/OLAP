@@ -88,7 +88,7 @@ function CertificatePayments() {
 const KIND = {
   baptism: { label: 'Baptism', page: '/staff/baptisms', verify: (id) => actions.verifyBaptismPayment(id) },
   mass: { label: 'Mass Intention', page: '/staff/masses', verify: (id) => actions.markMassPaid(id) },
-  marriage: { label: 'Marriage', page: '/staff/marriages', verify: (id) => actions.verifyMarriagePayment(id) },
+  marriage: { label: 'Marriage', page: '/staff/marriages', verify: null },
     funeral: { label: 'Burial / Mortuary', page: '/staff/funerals', verify: () => {} },
 };
 const SVC_TABS = [
@@ -139,7 +139,7 @@ function ServicePayments() {
                   <td><Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge></td>
                   <td className={styles.muted}>{fmtDate(p.submitted_at)}</td>
                   <td>
-                    {p.status === 'pending' && p.kind !== 'funeral'
+                    {p.status === 'pending' && !['funeral', 'marriage'].includes(p.kind)
                       ? <button type="button" className={`${styles.btn} ${styles.btnSm}`} onClick={() => verify(p)}><i className="fa-solid fa-circle-check" /> {p.method === 'gcash' ? 'Verify' : 'Record cash'}</button>
                       : <Link className={`${styles.btnGhost} ${styles.btnSm}`} to={KIND[p.kind].page}>Open</Link>}
                   </td>
