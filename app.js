@@ -9,6 +9,7 @@ import { processOutbox } from './services/emailService.js';
 import adminRoutes from './routes/adminRoutes.js';
 import announcementRoutes from './routes/announcementRoutes.js';
 import configRoutes from './routes/configRoutes.js';
+import verifyRoutes from './routes/verifyRoutes.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -22,7 +23,7 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/config', configRoutes);
-   
+app.use('/api/verify', verifyRoutes);
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({ message: 'Server error.' });

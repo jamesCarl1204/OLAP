@@ -4,44 +4,46 @@ import { listRequests, listBaptisms, listMasses, searchRegistry, act, getFile, g
 import { actBaptism, actMass, retryEmailCtl, listRecords } from '../controllers/staffModuleController.js';
 import { getReports, listPayments, createRecord } from '../controllers/reportController.js';
 import { approvedIds } from '../controllers/priestController.js';
-import { requirePermission } from '../middleware/permissionMiddleware.js';
+import { requirePermission as perm } from '../middleware/permissionMiddleware.js';
 import * as N from '../controllers/announcementController.js';
 import { handleAnnouncementUpload } from '../middleware/uploadProof.js';
 import { listFunerals, actFuneral, staffFormPdf } from '../controllers/funeralController.js';
 
-const funerals = requirePermission('funerals.manage');
 const router = Router();
 router.use(requireAuth, requireRole('admin', 'staff'));
-const manage = requirePermission('announcements.manage');
-const perm = requirePermission;
 
+const manage = perm('announcements.manage');
+const funerals = perm('funerals.manage');
+
+// announcements
 router.get('/announcements', manage, N.list);
 router.post('/announcements', manage, handleAnnouncementUpload, N.create);
 router.put('/announcements/:id', manage, handleAnnouncementUpload, N.update);
 router.post('/announcements/:id/publish', manage, N.publish);
-router.delete('/announcements/:id', manage, N.remove)
+router.delete('/announcements/:id', manage, N.remove);
+
+// lists (read)
 router.get('/requests', listRequests);
 router.get('/baptisms', listBaptisms);
 router.get('/masses', listMasses);
 router.get('/registry', searchRegistry);
-router.post('/registry', createRecord);
-router.post('/requests/:id/:action', act);
-router.get('/files/:id', getFile);
-router.get('/requests/:id/certificate.pdf', getCertificatePdf);
-router.post('/baptisms/:id/:action', actBaptism);
-router.post('/masses/:id/:action', actMass);
-router.post('/emails/:id/retry', retryEmailCtl);
 router.get('/records', listRecords);
-router.get('/reports', getReports);
 router.get('/payments', listPayments);
 router.get('/priest-approvals', approvedIds);
-router.get('/funerals', funerals, listFunerals);
-router.post('/funerals/:id/:action', funerals, actFuneral);
-router.get('/funerals/:id/form.pdf', funerals, staffFormPdf);
+router.get('/files/:id', getFile);
+router.get('/requests/:id/certificate.pdf', getCertificatePdf);
+router.get('/reports', perm('reports.view'), getReports);
+
+// actions (write) - may permission na
 router.post('/registry', perm('records.manage'), createRecord);
 router.post('/requests/:id/:action', perm('requests.manage'), act);
 router.post('/baptisms/:id/:action', perm('baptisms.manage'), actBaptism);
 router.post('/masses/:id/:action', perm('masses.manage'), actMass);
 router.post('/emails/:id/retry', perm('emails.manage'), retryEmailCtl);
-router.get('/reports', perm('reports.view'), getReports);
+
+// funerals
+router.get('/funerals', funerals, listFunerals);
+router.post('/funerals/:id/:action', funerals, actFuneral);
+router.get('/funerals/:id/form.pdf', funerals, staffFormPdf);
+
 export default router;

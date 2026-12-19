@@ -5,6 +5,7 @@ import { createRegistration } from '../controllers/baptismController.js';
 import { createMass } from '../controllers/massController.js';
 import { handleUpload, handleBaptismUploads } from '../middleware/uploadProof.js';
 import { createFuneral, publicFormPdf, uploadProof } from '../controllers/funeralController.js';
+import { localToday } from '../utils/validate.js';
 
 const router = Router();
 const submitLimiter = rateLimit({

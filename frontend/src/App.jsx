@@ -41,6 +41,19 @@ import FuneralProofPage from './pages/Request/FuneralProofPage.jsx';
 import FuneralsPage from './pages/Staff/FuneralsPage.jsx';
 import AdminReportsPage from './pages/Admin/Reports.jsx';
 import AdminEmailsPage from './pages/Admin/EmailsPage.jsx';
+import VerifyPage from './pages/Verify/VerifyPage.jsx';
+import { Link } from 'react-router-dom';
+
+
+function NotFound() {
+  return (
+    <section style={{ padding: '6rem 1rem', textAlign: 'center' }}>
+      <h1>Page not found</h1>
+      <p style={{ margin: '1rem 0' }}>The page you are looking for does not exist.</p>
+      <Link to="/" className="eyebrow">Back to home</Link>
+    </section>
+  );
+}
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
@@ -70,6 +83,8 @@ export default function App() {
                     <Route path="/register/burial" element={<FuneralRequestPage key="burial" service="burial" />} />
           <Route path="/register/mortuary" element={<FuneralRequestPage key="mortuary" service="mortuary" />} />
           <Route path="/funeral/payment" element={<FuneralProofPage />} />
+          <Route path="/verify/:token" element={<VerifyPage />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
 
         {/* Parish staff (and admin) */}
