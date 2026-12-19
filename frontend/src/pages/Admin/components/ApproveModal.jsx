@@ -18,13 +18,13 @@ export default function ApproveModal({ req, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={`Approve – ${req.full_name}`} onClose={onClose}
+    <Modal title={`Approve · ${req.full_name}`} onClose={onClose}
       footer={<>
         <button type="button" className={styles.btnGhost} onClick={onClose}>Cancel</button>
         <button type="button" className={styles.btn} disabled={busy || f.password.length < 8} onClick={save}><i className="fa-solid fa-circle-check" /> Create account</button>
       </>}>
       <div className={styles.formGrid} style={{ textAlign: 'left', gridTemplateColumns: '1fr' }}>
-        <p className={styles.note}>{req.email}{req.message ? ` – "${req.message}"` : ''}</p>
+        <p className={styles.note}>{req.email}{req.message ? ` · "${req.message}"` : ''}</p>
         <label><span>Role</span>
           <select className={styles.select} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
             {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
