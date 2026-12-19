@@ -70,7 +70,7 @@ export default function Header() {
             <Link to="/request" onClick={close} className={styles.mobilePortal}>
               <i className="fa-regular fa-calendar-check" /> Book Now
             </Link>
-            <Link to="/announcements" className={isAnnouncements ? styles.active : ''}>Announcements</Link>
+            <Link to="/announcements" onClick={close} className={isAnnouncements ? styles.active : ''}>Announcements</Link>
           </div>
         )}
       </div>
