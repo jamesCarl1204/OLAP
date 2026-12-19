@@ -4,7 +4,7 @@ const INFO = [
   { icon: 'fa-solid fa-location-dot', label: 'Parish Address', title: 'Chapel Rd. cor. Ninoy Aquino Avenue', text: 'Our Lady of the Airways Parish, Pasay City' },
   { icon: 'fa-solid fa-phone', label: 'Telephone / Mobile', title: '(02) 8851-4371', text: 'Mobile: 0956-3647788 / 0919-4639797' },
   { icon: 'fa-solid fa-envelope', label: 'Email Address', title: 'airways_parish@yahoo.com', text: 'Official parish communications & online support email.' },
-  // office hours: keep for now, kailangan pang i-confirm sa parish
+  // Office hours: keep for now; confirmation from the parish is still needed.
   { icon: 'fa-regular fa-clock', label: 'Parish Office Hours', title: 'Tuesday – Sunday: 8:00 AM – 5:00 PM', text: 'Closed on Mondays & Major Canonical Holidays', warn: true },
 ];
 const MAP_QUERY = 'Our Lady of the Airways Parish, Chapel Rd. cor. Ninoy Aquino Avenue, Pasay City';

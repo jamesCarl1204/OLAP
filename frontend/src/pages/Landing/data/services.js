@@ -82,7 +82,7 @@ export const SERVICES = [
     id: 'mortuary',
     title: 'Mortuary Service',
     navLabel: 'Mortuary Service',
-    desc: 'Request pagbuburol and print your Kasunduan.',
+    desc: 'Request mortuary service and download the service agreement.',
     badge: 'Parish Service',
     icon: 'fa-solid fa-place-of-worship',
     cta: 'Request Mortuary Service',

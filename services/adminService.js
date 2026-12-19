@@ -214,7 +214,7 @@ export async function updateSettings(b, actor, ip) {
     next[SESSION.key] = String(n);
   }
 
-  // baptism types: fees, araw, oras
+  // baptism types: fees, weekdays, and times
   const types = await A.listBaptismTypes();
   const byCode = Object.fromEntries(types.map((t) => [t.code, t]));
   const typeWrites = [];
@@ -281,7 +281,7 @@ export async function listEmails(q) {
   return { emails, counts };
 }
 
-// Resend: ibalik sa queue, ipadala agad, tapos ibalik ang bagong status.
+// Resend: add the email back to the queue, send it immediately, then return its updated status.
 export async function resendEmail(id, actor, ip) {
   const e = await A.findEmail(id);
   if (!e) throw bad('Email not found.', 404);

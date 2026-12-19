@@ -6,7 +6,7 @@ import { getFees, assertDateAvailable } from './settingService.js';
 
 // TODO: keep in sync with EXTRA_SPONSOR_FEE in src/data/certificates.js (the server decides the fee).
 const EXTRA_SPONSOR_FEE = 100;
-const MARRIAGE_KINDS = { Catholic: 'catholic', 'Non-Catholic': 'non_catholic', Civil: 'civil' };
+const MARRIAGE_KINDS = { 'Catholic Church': 'catholic', 'Non-Catholic Church': 'non_catholic', 'Civil Marriage': 'civil', 'Not Married': 'not_married' };
 const PAY_METHODS = ['pickup', 'gcash'];
 const CONSENT_VERSION = 'v1';
 
@@ -60,8 +60,13 @@ export async function submitBaptismRegistration(body, files) {
   if (type.max_age && yearsBetween(data.dob, date) >= type.max_age)
     bad(`Only children below ${type.max_age} years old can be baptized on this schedule.`);
   if (!data.father || !data.fatherPob || !data.mother || !data.motherPob) bad("Complete the parents' names and places of birth.");
-  if (!data.marriageKind) bad('Select the kind of marriage.');
-  if (!data.venue || !data.address || !data.parentName) bad('Complete the church, address, and parent name.');
+  if (!data.marriageKind) bad('Select the parents’ marriage situation.');
+  if (!['true', 'false'].includes(b.marriedLegally) || !['true', 'false'].includes(b.lateBirthReg))
+    bad('Answer both Yes/No questions about the parents’ legal marriage and the child’s birth registration.');
+  if (data.marriageKind === 'not_married' && data.marriedLegally)
+    bad('The parents’ marriage status cannot be Yes when Not Married is selected.');
+  if (data.marriageKind !== 'not_married' && !data.venue) bad('Enter the name and place of the church or venue where the parents married.');
+  if (!data.address || !data.parentName) bad('Complete the parents’ address and parent name.');
   if (!EMAIL.test(data.email)) bad('Enter a valid email address.');
   if (!PHONE.test(data.phone.replace(/[\s-]/g, ''))) bad('Enter a valid mobile number, e.g. 0917 123 4567.');
   if (b.conforme !== 'true') bad('Please confirm the Conforme to continue.');
@@ -74,7 +79,7 @@ export async function submitBaptismRegistration(body, files) {
     .map((s) => ({ full_name: upper(s?.name), address: upper(s?.address, 500) }))
     .filter((s) => s.full_name || s.address);
   if (sponsors.length < 2 || sponsors.slice(0, 2).some((s) => !s.full_name || !s.address))
-    bad('Enter the name and address of at least one pair of sponsors (Ninong and Ninang).');
+    bad('Enter the name and address of at least one pair of sponsors (Godfather and Godmother).');
   if (sponsors.some((s) => !s.full_name || !s.address)) bad('Complete the name and address of every sponsor.');
 
   // ---- requirements ----
