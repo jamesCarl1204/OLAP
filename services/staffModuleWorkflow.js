@@ -168,7 +168,8 @@ const MASS = {
 
   async approve(c, kind, r, b, u) {
     isOpen(kind, r);
-    need(await isCleared(c, kind, r.id), "Waiting for the Parish Priest's approval.");  // 
+    need(await isCleared(c, kind, r.id), "Waiting for the Parish Priest's approval.");
+    need(r.pay_status === 'verified', 'The payment is not verified.');
     const { date, time } = schedOf(b);
     const type = await M.massType(c, r.mass_type_id);
     await M.setSchedule(c, kind, r.id, date, time);
