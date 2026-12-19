@@ -2,6 +2,7 @@ import { storeFile, removeStored } from './fileStorage.js';
 import { REF_CODES } from '../utils/reference.js';
 import { createCertificateRequest } from '../models/requestModel.js';
 import { getFees } from './settingService.js';
+import { localToday } from '../utils/validate.js';
 
 export class ValidationError extends Error {}
 const bad = (message) => { throw new ValidationError(message); };
@@ -25,7 +26,7 @@ const PHONE = /^(09\d{9}|639\d{9})$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (d) => DATE.test(d) && !Number.isNaN(new Date(d).getTime());
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = localToday;
 
 // Decide the file type from its first bytes, not from what the browser claims.
 function sniff(buf) {
