@@ -132,9 +132,9 @@ export default function PriestReportsPage() {
                 <Bars rows={d.trend} label={(r) => monthLabel(r.ym)} value={(r) => r.total} />
                 <div className={styles.tableWrap} style={{ boxShadow: 'none', marginTop: '1rem' }}>
                   <table className={styles.table}>
-                    <thead><tr><th>Month</th><th>Certificates</th><th>Baptisms</th><th>Mass</th><th>Marriages</th><th>Total</th><th>vs previous month</th><th>Marriages</th><th>Funerals</th></tr></thead>
+                    <thead><tr><th>Month</th><th>Certificates</th><th>Baptisms</th><th>Mass</th><th>Marriages</th><th>Burial &amp; Mortuary</th><th>Total</th><th>vs previous month</th></tr></thead>
                     <tbody>{d.trend.map((r) => (
-                      <tr key={r.ym}><td><b>{monthLabel(r.ym)}</b></td><td>{r.certificates}</td><td>{r.baptisms}</td><td>{r.masses}</td><td>{r.marriages}</td><td><b>{r.total}</b></td><td><Change value={r.change} /></td><td>{r.marriages}</td><td>{r.funerals}</td> </tr>
+                      <tr key={r.ym}><td><b>{monthLabel(r.ym)}</b></td><td>{r.certificates}</td><td>{r.baptisms}</td><td>{r.masses}</td><td>{r.marriages}</td><td>{r.funerals}</td><td><b>{r.total}</b></td><td><Change value={r.change} /></td> </tr>
                     ))}</tbody>
                   </table>
                 </div>
@@ -176,7 +176,7 @@ export default function PriestReportsPage() {
                     </table>
                   </div>
                 </div>
-                <p className={styles.note} style={{ marginTop: '0.75rem' }}>Baptisms and confirmations come from the sacramental registry (by date of the sacrament). Marriages are completed bookings. Funerals are not recorded in the system yet.</p>
+                <p className={styles.note} style={{ marginTop: '0.75rem' }}>Baptisms and confirmations come from the sacramental registry (by date of the sacrament). Marriages are completed bookings. Burial and mortuary requests are shown in the monthly trend.</p>
               </Card>
             )}
 

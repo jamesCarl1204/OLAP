@@ -204,7 +204,7 @@ export default function RequestDetailPage() {
                 {digital && <KV label="Certificate no." value={iss.certificate_no} />}
                 <KV label="Issued" value={fmtDateTime(iss.issued_at)} />
                 <KV label="Signed by" value={iss.signed_by} />
-                {digital && <KV label="Verify link" value={`olap.example/verify/${iss.verify_token}`} />}
+                {digital && <KV label="Verify link" value={`${window.location.origin}/verify/${iss.verify_token}`} />}
               </div>
             ) : (
               <p className={styles.note}>{req.status === 'ready' ? (noRec ? 'No record found. Ready to generate.' : 'Record found. Ready to generate.') : 'Available once the record check is done.'}</p>

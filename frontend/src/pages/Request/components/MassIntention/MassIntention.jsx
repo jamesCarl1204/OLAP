@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MASS_TYPES, MASS_TIMES, MASS_OFFERING_NOTE, GCASH } from '../../../../data/certificates.js';
+import { MASS_TYPES, MASS_TIMES, MASS_OFFERING_NOTE, GCASH, BLOCKED_DATES, todayLocal } from '../../../../data/certificates.js';
 import base from '../BaptismalRequest/BaptismalRequest.module.css';
 import own from './MassIntention.module.css';
 import PrivacyConsent from '../PrivacyConsent.jsx';
 const STEPS = ['Details', 'Type', 'Schedule', 'Payment', 'Done'];
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayLocal();
 const EMPTY = { requestor: '', phone: '', email: '', prayedFor: '', special: '', consent: false };
 const PAY_EMPTY = { method: '', gcashRef: '', proof: null };
 
@@ -52,6 +52,8 @@ export default function MassIntention() {
   const submitSchedule = (e) => {
     e.preventDefault();
     if (!sched.date) return setError('Choose your preferred date.');
+    if (sched.date < TODAY) return setError('Choose a date that is not in the past.');
+    if (BLOCKED_DATES.includes(sched.date)) return setError('That date is not available. Please choose another date.');
     if (!sched.time) return setError('Choose your preferred Mass time.');
     go(4);
   };

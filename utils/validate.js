@@ -9,11 +9,13 @@ export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const validDate = (d) => DATE.test(d) && !Number.isNaN(new Date(d).getTime());
 
-// Today as YYYY-MM-DD in the server's local time.
+// Parish dates use the Philippines calendar, regardless of the server's configured timezone.
 export function localToday() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const date = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${date.year}-${date.month}-${date.day}`;
 }
 
 // Decide the file type from its first bytes, not from what the browser claims.

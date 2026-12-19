@@ -135,6 +135,7 @@ export const FUNERAL_SERVICES = {
 
 // ---- Dynamic configuration from Admin Settings ----
 export let PRIVACY_NOTICE = '';
+export let BLOCKED_DATES = [];
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const money = (n) => `₱${Number(n).toLocaleString('en-PH')}`;
@@ -169,11 +170,14 @@ export function applyConfig(c) {
   if (c.gcash?.number) GCASH.number = c.gcash.number;
   if (c.gcash?.name) GCASH.name = c.gcash.name;
   PRIVACY_NOTICE = c.privacy || '';
+  BLOCKED_DATES = Array.isArray(c.blockedDates) ? c.blockedDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
 }
 
 
 export const todayLocal = () => {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const date = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${date.year}-${date.month}-${date.day}`;
 };
