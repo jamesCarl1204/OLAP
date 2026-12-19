@@ -165,7 +165,7 @@ export function applyConfig(c) {
     Object.assign(bt, { base: t.base, stipend: t.stipend, weekdays: t.weekdays, times: t.times, days: daysLabel(t.weekdays) });
     if (bt.id === 'common-sat') bt.note = `${money(t.base)} first pair of sponsors + ${money(t.stipend)} priest's stipend.`;
   }
-  const configuredMassTimes = (c.massTimes || []).filter((t) => t && !/^\\[mass time \\d+\\]$/i.test(String(t).trim()));
+  const configuredMassTimes = (c.massTimes || []).filter((t) => t && !/^\[mass time \d+\]$/i.test(String(t).trim()));
   if (configuredMassTimes.length) MASS_TIMES = configuredMassTimes;
   if (c.gcash?.number) GCASH.number = c.gcash.number;
   if (c.gcash?.name) GCASH.name = c.gcash.name;
