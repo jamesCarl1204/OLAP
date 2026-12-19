@@ -1,6 +1,7 @@
 ﻿import { fmtLong } from '../data/mock.js';
 import logoImg from '../../../assets/birhen.jpg';
 import signatureImg from '../../../assets/signature.jpg';
+import { notify } from '../data/dialog.js';   // BAGO
 
 const PARISH = {
   name: 'Our Lady of the Airways Parish',

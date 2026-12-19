@@ -47,9 +47,9 @@ export async function paymentMethods(from, to) {
      LEFT JOIN mass_intentions m ON m.id = p.mass_id
      LEFT JOIN marriage_bookings w ON w.id = p.marriage_id
       LEFT JOIN funeral_requests fn ON fn.id = p.funeral_id
-     WHERE COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at, fn.submitted_at) >= ?
-       AND COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at) < DATE_ADD(?, INTERVAL 1 DAY)
-     GROUP BY p.method`, [from, to]);
+          WHERE COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at, fn.submitted_at) >= ?
+       AND COALESCE(c.submitted_at, b.submitted_at, m.submitted_at, w.submitted_at, fn.submitted_at) < DATE_ADD(?, INTERVAL 1 DAY)
+      GROUP BY p.method`, [from, to]);
   return rows.map((r) => ({ method: r.method, n: Number(r.n) }));
 }
 

@@ -60,15 +60,8 @@ const PENDING_SQL = `
   FROM mass_intentions m
   JOIN mass_intention_types t ON t.id = m.mass_type_id
   JOIN payments p ON p.mass_id = m.id
-  WHERE m.status = 'pending' AND p.status = 'verified' AND ${notApproved('mass', 'm')} ${inCodes('mass')}
-  UNION ALL
-  SELECT 'marriage', w.id, w.reference_no, w.marriage_type, w.marriage_type,
-         w.contact_name, CONCAT(w.groom_name, ' & ', w.bride_name), w.contact_email,
-         COALESCE(w.confirmed_date, w.requested_date), COALESCE(w.confirmed_time, w.requested_time), w.fee_total,
-         p.method, p.status, w.submitted_at
-  FROM marriage_bookings w
-  JOIN payments p ON p.marriage_id = w.id
-  WHERE w.status = 'pending' AND p.status IN ('verified', 'paid_on_pickup') AND ${notApproved('marriage', 'w')}`;
+  WHERE m.status = 'pending' AND p.status = 'verified' AND ${notApproved('mass', 'm')} ${inCodes('mass')}`
+  ;
 
 export async function listPending(limit = 200) {
   const [rows] = await pool.query(`SELECT * FROM (${PENDING_SQL}) x ORDER BY submitted_at ASC LIMIT ?`, [limit]);

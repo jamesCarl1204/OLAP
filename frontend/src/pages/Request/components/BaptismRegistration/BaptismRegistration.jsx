@@ -77,6 +77,7 @@ export default function BaptismRegistration() {
     if (!type.weekdays.includes(weekday(sched.date)))
       return setError(`${type.title} is only on ${type.days}. You picked a ${DAY[weekday(sched.date)]}.`);
     if (!sched.time) return setError('Choose a time.');
+    if (BLOCKED_DATES.includes(sched.date)) return setError('That date is not available. Please choose another date.');
     go(3);
   };
 

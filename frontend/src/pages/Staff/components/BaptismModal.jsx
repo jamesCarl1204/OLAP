@@ -20,8 +20,9 @@ export default function BaptismModal({ id, onClose }) {
   const [mailOpen, setMailOpen] = useState(false);
   const [sched, setSched] = useState({ date: b?.confirmed_date || '', time: b?.confirmed_time || '' });
   const [info, setInfo] = useState({ ...(b?.staff || {}) });
+ const { approved: priestOk } = usePriestApproval('baptism', id);   // LIPAT DITO
+
   if (!b) return null;
-const { approved: priestOk } = usePriestApproval('baptism', id);
 
   const type = BAPTISM_TYPES.find((t) => t.id === b.type_id);
   const pay = b.payment;

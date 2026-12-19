@@ -19,8 +19,8 @@ export default function MassModal({ id, onClose }) {
   const [reason, setReason] = useState('');
   const [mailOpen, setMailOpen] = useState(false);
   const [sched, setSched] = useState({ date: m?.confirmed_date || '', time: m?.confirmed_time || '' });
+    const { approved: priestOk } = usePriestApproval('mass', id);   // LIPAT DITO
   if (!m) return null;
- const { approved: priestOk } = usePriestApproval('mass', id);
 
   const type = MASS_TYPES.find((t) => t.id === m.type_id);
   const pay = m.payment;

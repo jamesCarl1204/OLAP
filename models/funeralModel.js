@@ -16,7 +16,7 @@ export async function createFuneralRequest({ code, d, payment, proof }) {
     const referenceNo = await nextReference(c, code);
     const token = crypto.randomBytes(16).toString('hex');
 
-    const cols = { reference_no: referenceNo, access_token: token, ...d };
+     const cols = { reference_no: referenceNo, access_token: token, status: 'for_physical_submission', ...d };
     const keys = Object.keys(cols);
     const [r] = await c.query(
       `INSERT INTO funeral_requests (${keys.join(', ')}, consent_at)
