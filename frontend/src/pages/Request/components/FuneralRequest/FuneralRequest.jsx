@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FUNERAL_SERVICES, SACRAMENTS, MORTUARY_RATE, MORTUARY_MAX_NIGHTS, GCASH } from '../../../../data/certificates.js';
+import { FUNERAL_SERVICES, SACRAMENTS, MORTUARY_RATE, MORTUARY_MAX_NIGHTS, GCASH, todayLocal } from '../../../../data/certificates.js';
 import base from '../BaptismalRequest/BaptismalRequest.module.css';
 import PrivacyConsent from '../PrivacyConsent.jsx';
 
 const STEPS = ['Form', 'Payment', 'Done'];
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayLocal();
 const EMPTY = {
   deceasedName: '', age: '', sex: '', religion: '', familyOf: '', deathDate: '', deathTime: '', cause: '',
   burialDate: '', burialTime: '', burialPlace: '', sacraments: {},
