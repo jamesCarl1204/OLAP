@@ -43,7 +43,7 @@ export default function Header() {
               </div>
             </div>
             <Link to="/#contact" className={isContact ? styles.active : ''}>Contact</Link>
-            <Link to="/announcements" className={isAnnouncements ? styles.active : ''}>Announcements</Link>
+            <Link to="/announcements" onClick={close} className={isAnnouncements ? styles.active : ''}>Announcements</Link>
           </nav>
 
           <div className={styles.actions}>
