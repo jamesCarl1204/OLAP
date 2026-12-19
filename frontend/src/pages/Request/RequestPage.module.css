@@ -12,6 +12,15 @@
 .head {
   margin-bottom: 2rem;
 }
+.section {
+  margin-top: 2.25rem;
+}
+.sectionTitle {
+  margin: 0 0 1rem;
+  color: var(--navy-900);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
 .head h1 {
   font-size: 2rem;
   color: var(--navy-900);

@@ -21,7 +21,7 @@ const CONSENT_VERSION = 'v1';
 // ---- helpers ----
 const text = (v, max = 255) => String(v ?? '').trim().slice(0, max);
 const upper = (v) => text(v).toUpperCase();
-const PHONE = /^(09|\+639)\d{9}$/;
+const PHONE = /^(09\d{9}|639\d{9})$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (d) => DATE.test(d) && !Number.isNaN(new Date(d).getTime());

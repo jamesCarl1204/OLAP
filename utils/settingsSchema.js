@@ -10,7 +10,7 @@ export const GCASH_FIELDS = [
   { key: 'gcash_number', label: 'Official GCash number' },
   { key: 'gcash_name', label: 'Official GCash account name' },
 ];
-// def = default kung wala pang naka-save sa settings
+// def = default value when no setting has been saved yet
 export const FEE_FIELDS = [
   { key: 'fee_baptismal', label: 'Baptismal Certificate', def: 100 },
   { key: 'fee_confirmation_records', label: 'Confirmation Certificate – Records / Personal Copy', def: 100 },

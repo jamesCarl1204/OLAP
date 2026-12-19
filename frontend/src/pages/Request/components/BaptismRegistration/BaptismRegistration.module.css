@@ -90,3 +90,25 @@
   border-radius: 0.6rem;
   text-align: left;
 }
+.question {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ivory-300);
+  border-radius: 0.65rem;
+  background: var(--ivory-50);
+}
+.question > p:first-child {
+  margin: 0 0 0.55rem;
+  color: var(--navy-900);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+.requirement {
+  margin: 0.45rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--gold-600);
+  border-radius: 0.25rem;
+  background: var(--ivory-100);
+  color: var(--navy-800);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

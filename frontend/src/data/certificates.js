@@ -2,7 +2,6 @@
 export const CERT_TYPES = [
   { id: 'baptismal', title: 'Baptismal Certificate', desc: 'Request a copy of a baptismal certificate.', icon: 'fa-solid fa-water-ladder', to: '/request/baptismal' },
   { id: 'confirmation', title: 'Confirmation Certificate', desc: 'Request a copy of a confirmation certificate.', icon: 'fa-solid fa-dove', to: '/request/confirmation' },
-  { id: 'marriage', title: 'Marriage Contract Certificate', desc: 'Request a copy of a marriage certificate.', icon: 'fa-solid fa-ring' },
   { id: 'no-record-baptism', title: 'No Record of Baptism', desc: 'For individuals whose baptismal records cannot be found in the parish records.', icon: 'fa-solid fa-file-circle-xmark', to: '/request/no-record/baptism' },
   { id: 'no-record-confirmation', title: 'No Record of Confirmation', desc: 'For individuals whose confirmation records cannot be found in the parish records.', icon: 'fa-solid fa-file-circle-xmark', to: '/request/no-record/confirmation' },
 ];
@@ -50,7 +49,7 @@ export let EXTRA_SPONSOR_FEE = 100;
 export const BAPTISM_TYPES = [
   { id: 'special', title: 'Special Baptism', days: 'Tuesday to Saturday', weekdays: [2, 3, 4, 5, 6],
     times: ['11:00 AM', '2:00 PM'], base: 3500, stipend: 0, freeSponsors: 4,
-    note: 'Includes the first two (2) pairs of sponsors (Ninong and Ninang).' },
+    note: 'Includes the first two (2) pairs of sponsors (Godfather and Godmother).' },
   { id: 'common-sat', title: 'Common Baptism – Saturday', days: 'Saturday', weekdays: [6],
     times: ['10:00 AM'], base: 1200, stipend: 500, freeSponsors: 2,
     note: "₱1,200 first pair of sponsors + ₱500 priest's stipend." },
@@ -92,7 +91,7 @@ export const MASS_TYPES = [
 ];
 
 // TODO: Mass times and the offering amount must come from the parish. Placeholders only.
-export let MASS_TIMES = ['[Mass time 1]', '[Mass time 2]', '[Mass time 3]'];
+export let MASS_TIMES = ['6:15 AM', '12:00 PM', '5:00 PM'];
 export const MASS_OFFERING_NOTE = 'The offering amount is set by the parish.';
 
 // ---- Marriage Booking (per parish info; confirm times with the parish) ----
@@ -131,7 +130,7 @@ export const SACRAMENTS = [
 ];
 export const FUNERAL_SERVICES = {
   burial: { title: 'Burial Service', formName: 'Burial Form' },
-  mortuary: { title: 'Mortuary Service (Pagbuburol)', formName: 'Kasunduan sa Pagbuburol' },
+  mortuary: { title: 'Mortuary Service', formName: 'Mortuary Service Agreement' },
 };
 
 // ---- Dynamic configuration from Admin Settings ----
@@ -165,7 +164,8 @@ export function applyConfig(c) {
     Object.assign(bt, { base: t.base, stipend: t.stipend, weekdays: t.weekdays, times: t.times, days: daysLabel(t.weekdays) });
     if (bt.id === 'common-sat') bt.note = `${money(t.base)} first pair of sponsors + ${money(t.stipend)} priest's stipend.`;
   }
-  if (c.massTimes?.length) MASS_TIMES = c.massTimes;
+  const configuredMassTimes = (c.massTimes || []).filter((t) => t && !/^\\[mass time \\d+\\]$/i.test(String(t).trim()));
+  if (configuredMassTimes.length) MASS_TIMES = configuredMassTimes;
   if (c.gcash?.number) GCASH.number = c.gcash.number;
   if (c.gcash?.name) GCASH.name = c.gcash.name;
   PRIVACY_NOTICE = c.privacy || '';

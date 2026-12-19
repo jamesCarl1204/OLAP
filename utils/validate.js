@@ -4,7 +4,7 @@ export const bad = (message) => { throw new ValidationError(message); };
 export const text = (v, max = 255) => String(v ?? '').trim().slice(0, max);
 export const upper = (v, max = 255) => text(v, max).toUpperCase();
 
-export const PHONE = /^(09|\+639)\d{9}$/;
+export const PHONE = /^(09\d{9}|639\d{9})$/;
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const validDate = (d) => DATE.test(d) && !Number.isNaN(new Date(d).getTime());

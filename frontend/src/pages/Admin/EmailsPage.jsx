@@ -28,7 +28,7 @@ export default function AdminEmailsPage() {
       if (r.email.status === 'sent') notify(`The email to ${e.to_email} was sent successfully.`, 'Email sent');
       else notify(r.email.last_error || 'The email could not be sent. Check the error shown in the table.', 'Still not sent');
     }
-    reload(); // na-update na ang status sa listahan
+    reload(); // the status in the list has been updated
   };
 
   return (

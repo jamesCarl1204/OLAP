@@ -52,7 +52,7 @@ const [submitting, setSubmitting] = useState(false);
 
   const submitDetails = (e) => {
     e.preventDefault();
-    if (!/^(09|\+639)\d{9}$/.test(form.phone.replace(/[\s-]/g, '')))
+    if (!/^(09\d{9}|639\d{9})$/.test(form.phone.replace(/[\s-]/g, '')))
       return setError('Enter a valid mobile number, e.g. 0917 123 4567.');
     if (!form.consent) return setError('Please agree to the data privacy notice to continue.');
     go(3);
@@ -78,6 +78,7 @@ const [submitting, setSubmitting] = useState(false);
   if (submitting) return;
   if (!pay.method) return setError('Select a payment method.');
   if (pay.method === 'gcash' && !pay.proof) return setError('Upload your proof of payment.');
+    if (pay.method === 'gcash' && !/^(09\d{9}|639\d{9})$/.test(pay.gcashNumber.replace(/[\s-]/g, ''))) return setError("Enter a valid GCash number, e.g. 0917 123 4567 or 639171234567.");
 
   setError('');
   setSubmitting(true);
@@ -176,7 +177,7 @@ const [submitting, setSubmitting] = useState(false);
           <fieldset>
             <legend>Contact information</legend>
             <Field label="Email address" type="email" name="email" value={form.email} onChange={setText} placeholder="juan@email.com" required hint="Updates and your certificate (if digital) are sent here." />
-            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required />
+            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required />
           </fieldset>
 
           <PrivacyConsent checked={form.consent} onChange={(v) => setForm({ ...form, consent: v })} />
@@ -214,7 +215,7 @@ const [submitting, setSubmitting] = useState(false);
                 <div><small>Send to</small><strong>{GCASH.number}</strong></div>
                 <div><small>Account name</small><strong>{GCASH.name}</strong></div>
               </div>
-              <Field label="Your GCash number" type="tel" name="gcashNumber" value={pay.gcashNumber} onChange={setPayField} placeholder="09XX XXX XXXX" required />
+              <Field label="Your GCash number" type="tel" name="gcashNumber" value={pay.gcashNumber} onChange={setPayField} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required />
               <Field label="Your GCash account name" name="gcashName" value={pay.gcashName} onChange={(e) => setPay({ ...pay, gcashName: e.target.value.toUpperCase() })} required />
               <Field label="Proof of payment" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={onProof} hint="JPG, PNG, or PDF. Max 5 MB. Staff will verify your payment before processing." required />
             </fieldset>

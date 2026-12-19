@@ -38,7 +38,7 @@ export default function MassIntention() {
 
   const submitDetails = (e) => {
     e.preventDefault();
-    if (!/^(09|\+639)\d{9}$/.test(form.phone.replace(/[\s-]/g, '')))
+    if (!/^(09\d{9}|639\d{9})$/.test(form.phone.replace(/[\s-]/g, '')))
       return setError('Enter a valid mobile number, e.g. 0917 123 4567.');
     if (!form.consent) return setError('Please agree to the data privacy notice to continue.');
     go(2);
@@ -117,7 +117,7 @@ export default function MassIntention() {
     <div className={base.card}>
       <div className={base.head}>
         <span className="eyebrow">Parish Services</span>
-        <h1>Pamisa / Mass Intention</h1>
+        <h1>Mass Intention</h1>
       </div>
 
       <ol className={base.steps} style={{ gridTemplateColumns: 'repeat(5, 1fr)' }} aria-label="Progress">
@@ -138,7 +138,7 @@ export default function MassIntention() {
           <fieldset>
             <legend>A. Requestor</legend>
             <Field label="Full name of requestor" name="requestor" value={form.requestor} onChange={setUpper} required autoComplete="off" />
-            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XX XXX XXXX" required />
+            <Field label="Contact number" type="tel" name="phone" value={form.phone} onChange={setText} placeholder="09XXXXXXXXX or 639XXXXXXXXX" required />
             <Field label="Email address (optional)" type="email" name="email" value={form.email} onChange={setText} placeholder="marites@email.com" hint="Your confirmation can be sent here." />
           </fieldset>
           <fieldset>
