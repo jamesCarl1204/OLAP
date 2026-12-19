@@ -26,7 +26,6 @@ const PHONE = /^(09\d{9}|639\d{9})$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (d) => DATE.test(d) && !Number.isNaN(new Date(d).getTime());
-const todayStr = localToday;
 
 // Decide the file type from its first bytes, not from what the browser claims.
 function sniff(buf) {
@@ -47,8 +46,8 @@ function parseBaptismal(b, fees) {
   const purpose = text(b.purpose, 100);
 
   if (!fullName || !father || !mother || !pob) bad('Complete the name, parents, and place of birth.');
-  if (!validDate(dob) || dob > todayStr()) bad('Enter a valid date of birth.');
-  if (baptismDate && (!validDate(baptismDate) || baptismDate > todayStr() || baptismDate < dob))
+  if (!validDate(dob) || dob > localToday()) bad('Enter a valid date of birth.');
+  if (baptismDate && (!validDate(baptismDate) || baptismDate > localToday() || baptismDate < dob))
     bad('Baptism date must be a valid date that is not earlier than the date of birth.');
   if (!BAPTISMAL_PURPOSES.includes(purpose)) bad('Select a valid purpose.');
 
@@ -66,7 +65,7 @@ function parseConfirmation(b, fees) {
   const purpose = confirmationPurposes(fees)[text(b.purposeId, 20)];
 
   if (!fullName || !father || !mother) bad('Complete the name and the names of the parents.');
-  if (confirmationDate && (!validDate(confirmationDate) || confirmationDate > todayStr()))
+  if (confirmationDate && (!validDate(confirmationDate) || confirmationDate > localToday()))
     bad('Enter a valid date of confirmation.');
   if (!purpose) bad('Select a valid purpose.');
 
@@ -91,7 +90,7 @@ const parseNoRecord = (askBirth) => (b, fees) => {
   if (!church || !city) bad('Enter the destination church and city.');
   if (!requester) bad("Enter the requester's full name.");
   if (askBirth) {
-    if (!validDate(dob) || dob > todayStr()) bad('Enter a valid date of birth.');
+    if (!validDate(dob) || dob > localToday()) bad('Enter a valid date of birth.');
     if (!pob) bad('Enter the place of birth.');
   }
 
