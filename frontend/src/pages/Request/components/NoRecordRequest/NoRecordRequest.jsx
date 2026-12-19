@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FORMATS, PAYMENTS, GCASH, NO_RECORD_TYPES, NO_RECORD_FEE } from '../../../../data/certificates.js';
+import { FORMATS, PAYMENTS, GCASH, NO_RECORD_TYPES, NO_RECORD_FEE, todayLocal } from '../../../../data/certificates.js';
 // Same look as the other certificate requests, so the stylesheet is shared.
 import styles from '../BaptismalRequest/BaptismalRequest.module.css';
 import PrivacyConsent from '../PrivacyConsent.jsx';
 
 const STEPS = ['Format', 'Details', 'Payment', 'Done'];
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayLocal();
 const EMPTY = {
   fullName: '', dob: '', pob: '', father: '', mother: '',
   church: '', city: '',

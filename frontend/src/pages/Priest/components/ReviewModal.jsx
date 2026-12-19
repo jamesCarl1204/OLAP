@@ -5,12 +5,13 @@ import { useApi } from '../../Staff/data/useApi.js';
 import { PAYMENT_STATUS, peso, fmtDate, fmtDateTime } from '../../Staff/data/mock.js';
 import { typeLabel, approveItem, rejectItem, waitingDays, isOverdue } from '../data/priest.js';
 import { notify } from '../../Staff/data/dialog.js';
+import { todayLocal } from '../../../data/certificates.js';
 import styles from '../../Staff/styles/Staff.module.css';
 
 function KV({ label, value }) {
   return <div><small>{label}</small><strong>{value || '—'}</strong></div>;
 }
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayLocal();
 
 // mode: 'view' | 'approve' | 'reject'. The details and payment status are always shown first.
 export default function ReviewModal({ item, initialMode = 'view', onClose, onDone }) {
