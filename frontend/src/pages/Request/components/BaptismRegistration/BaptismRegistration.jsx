@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BAPTISM_TYPES, BAPTISM_REQUIREMENTS, BAPTISM_REMINDERS, EXTRA_SPONSOR_FEE, baptismFee, GCASH, PAYMENTS,
+  BAPTISM_TYPES, BAPTISM_REQUIREMENTS, BAPTISM_REMINDERS, EXTRA_SPONSOR_FEE, baptismFee, GCASH, PAYMENTS, BLOCKED_DATES, todayLocal,
 } from '../../../../data/certificates.js';
 import base from '../BaptismalRequest/BaptismalRequest.module.css';
 import own from './BaptismRegistration.module.css';
 
 const STEPS = ['Info', 'Schedule', 'Form', 'Files', 'Pay', 'Done'];
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayLocal();
 const NEW_SPONSOR = () => ({ name: '', address: '' });
 const EMPTY = {
   surname: '', given: '', middle: '', dob: '', pob: '',
